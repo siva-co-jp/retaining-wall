@@ -1,0 +1,3029 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ｌ型擁壁 構造計算（公開用8市版）</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --paper:#EAEDEE;--panel:#FDFDFC;--ink:#14232B;--ink2:#55666F;
+  --rule:#C5CDD1;--indigo:#1D4E6B;--ok:#2C6E5B;--ng:#9E3A28;--warnc:#8A6A1F;
+  --jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  --mono:"SFMono-Regular",Consolas,Menlo,"MS Gothic",monospace;
+}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--jp);line-height:1.6;
+  padding:22px 18px 60px;font-feature-settings:"palt" 1;-webkit-text-size-adjust:100%}
+body *{font-variant-numeric:tabular-nums}
+.hd{max-width:1240px;margin:0 auto 20px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;
+  border-bottom:2px solid var(--ink);padding-bottom:12px}
+.hd h1{font-size:21px;font-weight:600;margin:0}
+.hd .meth{font-size:12px;color:var(--ink2);font-family:var(--mono)}
+.hd .sub{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink2);margin-left:auto}
+
+.grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(320px,400px) 1fr;gap:22px;align-items:start}
+@media(max-width:940px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--rule);padding:16px}
+.card+.card{margin-top:16px}
+.card h2{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--indigo);margin:0 0 3px;font-weight:600}
+.card h2+p.d{font-size:12px;color:var(--ink2);margin:0 0 12px}
+.card h2.solo{margin-bottom:12px}
+
+.fld{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted var(--rule)}
+.fld:last-child{border-bottom:0}
+.fl{font-size:13px;display:flex;flex-direction:column}
+.fl em{font-style:normal;font-size:10.5px;color:var(--ink2);font-family:var(--mono)}
+.fi{display:flex;align-items:baseline;gap:6px;flex-shrink:0}
+.fi input{width:84px;font-family:var(--mono);font-size:14px;text-align:right;padding:4px 7px;
+  border:1px solid var(--rule);background:#fff;color:var(--ink);border-radius:0}
+.fi input:focus{outline:2px solid var(--indigo);outline-offset:-1px;border-color:var(--indigo)}
+.fi b{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink2);width:46px}
+select{font-family:var(--jp);font-size:13px;padding:5px 7px;border:1px solid var(--rule);background:#fff;
+  color:var(--ink);border-radius:0;max-width:215px}
+select:focus{outline:2px solid var(--indigo);outline-offset:-1px}
+.chk{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer;padding:4px 0}
+.chk input{width:17px;height:17px;accent-color:var(--indigo);cursor:pointer;margin:0}
+.seg{display:inline-flex;border:1.5px solid var(--ink);background:var(--panel);flex-wrap:wrap}
+.seg button{font-family:var(--jp);font-size:12.5px;font-weight:500;padding:5px 12px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--indigo);outline-offset:-4px}
+.derived{margin:9px 0 0;font-size:11.5px;color:var(--ink2);font-family:var(--mono);line-height:1.7;white-space:pre-line}
+
+svg.sect{width:100%;height:auto;display:block;background:#FBFBFA;border:1px solid var(--rule)}
+
+.tabs{display:flex}
+.tabs button{flex:1;font-family:var(--jp);font-size:13px;font-weight:500;padding:9px 4px;cursor:pointer;
+  background:#DFE4E5;border:1px solid var(--rule);border-bottom:0;color:var(--ink2)}
+.tabs button[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:inset 0 3px 0 var(--indigo)}
+.tabs button:focus-visible{outline:2px solid var(--indigo);outline-offset:-3px}
+
+.vds{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+@media(max-width:620px){.vds{grid-template-columns:1fr}}
+.vd{border:1px solid var(--rule);padding:11px 12px 12px;background:#fff}
+.vd.ok{border-left:4px solid var(--ok)}
+.vd.ng{border-left:4px solid var(--ng)}
+.vdh{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:6px}
+.vdt{font-size:12.5px;font-weight:600}
+.vdb{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;padding:1px 7px;color:#fff}
+.vd.ok .vdb{background:var(--ok)}.vd.ng .vdb{background:var(--ng)}
+.vdm{font-family:var(--mono);font-size:15px;font-weight:500;line-height:1.35}
+.vdr{font-family:var(--mono);font-size:11px;color:var(--ink2);margin-top:2px}
+.vdn{font-size:11px;color:var(--ink2);margin-top:5px;line-height:1.45}
+
+table.kv{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:16px}
+table.kv th,table.kv td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:left}
+table.kv th{font-weight:500;color:var(--ink2);width:52%}
+table.kv td{font-family:var(--mono);text-align:right;font-size:13px}
+table.kv thead th{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--indigo);border-bottom:1.5px solid var(--ink)}
+table.wt{width:100%;border-collapse:collapse;font-size:12px;margin-top:14px}
+table.wt th,table.wt td{padding:4px 7px;border-bottom:1px solid var(--rule);text-align:right}
+table.wt th{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--indigo);border-bottom:1.5px solid var(--ink);font-weight:600}
+table.wt td:first-child,table.wt th:first-child{text-align:left}
+table.wt td{font-family:var(--mono)}
+
+.info{background:#EDF2F5;border:1px solid #BDD0DB;border-left:4px solid var(--indigo);padding:10px 12px;
+  font-size:12.5px;margin-bottom:14px;color:#1B3D52;line-height:1.6}
+.warn{background:#FBF0EC;border:1px solid #E0BDB3;border-left:4px solid var(--ng);padding:9px 12px;
+  font-size:12.5px;margin-bottom:14px;color:#6E2A1D}
+.warn p{margin:0}.warn p+p{margin-top:4px}
+.note{font-size:11.5px;color:var(--ink2);line-height:1.65;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.note b{color:var(--ink);font-weight:600}
+.btn{font-family:var(--jp);font-size:13px;font-weight:500;padding:8px 16px;border:1.5px solid var(--ink);
+  background:var(--ink);color:#fff;cursor:pointer}
+.btn:hover{background:var(--indigo);border-color:var(--indigo)}
+.btn.gh{background:transparent;color:var(--ink)}
+.btn.gh:hover{background:var(--indigo);color:#fff}
+.bar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.bar .msg{font-size:12px;color:var(--ok);font-family:var(--mono)}
+.savebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 2px}
+.savebar .btn{font-size:12px;padding:7px 11px}
+.savehint{font-size:11px;color:var(--ink2);margin:8px 0 0;line-height:1.55}
+.saveStatus{font-size:11px;color:var(--ok);font-family:var(--mono);min-height:1.4em}
+/* ---- 構造計算書 ---- */
+.rp{background:#fff;border:1px solid var(--rule);padding:20px 22px;font-size:12.5px;line-height:1.75}
+.rp h3{font-size:14px;font-weight:600;margin:22px 0 9px;padding:4px 0 4px 9px;border-left:4px solid var(--indigo);
+  background:#EFF3F5}
+.rp h3:first-child{margin-top:0}
+.rp h4{font-size:12.5px;font-weight:600;margin:14px 0 6px;color:var(--indigo)}
+.rp p{margin:0 0 7px}
+.rp .cov{border:1.5px solid var(--ink);padding:14px 16px;margin-bottom:6px}
+.rp .cov .ttl{font-size:17px;font-weight:600;margin-bottom:8px}
+.rp .cov dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:12.5px}
+.rp .cov dt{color:var(--ink2)}.rp .cov dd{margin:0;font-family:var(--mono)}
+.rp table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 12px}
+.rp table th,.rp table td{border:1px solid var(--rule);padding:4px 8px;text-align:right}
+.rp table th{background:#F1F4F5;font-weight:500;color:var(--ink2);text-align:left}
+.rp table td{font-family:var(--mono)}
+.rp table thead th{text-align:center;color:var(--indigo);font-family:var(--mono);font-size:10px;letter-spacing:.08em}
+.rp table td.l,.rp table th.l{text-align:left}
+.rp .eq{margin:7px 0 11px;padding-left:14px;border-left:2px solid var(--rule)}
+.rp .eq .f{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.rp .eq .s{font-family:var(--mono);font-size:12.5px}
+.rp .eq .v{font-family:var(--mono);font-size:13.5px;font-weight:600}
+.rp .eq .v .j{margin-left:12px;font-weight:600;font-size:12px;padding:0 6px}
+.rp .eq .v .j.o{background:var(--ok);color:#fff}
+.rp .eq .v .j.x{background:var(--ng);color:#fff}
+.rp .eq .v .j.r{background:var(--warnc);color:#fff}
+.rp .cite{font-size:11px;color:var(--indigo);margin:-4px 0 10px}
+.rp .memo{background:#F5F7F8;border:1px solid var(--rule);padding:9px 12px;font-size:11.5px;margin:10px 0}
+.rp .memo b{font-weight:600}
+.rpopt{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+@media(max-width:620px){.rpopt{grid-template-columns:1fr}}
+@media print{body{background:#fff;padding:0}.grid{grid-template-columns:1fr}.btn,.tabs,.seg{display:none}.card{break-inside:avoid;border-color:#999}
+  .rp{border:0;padding:0;font-size:10.5pt}.rp h3{break-after:avoid}.rp table{break-inside:avoid}.rp .eq{break-inside:avoid}
+  #left,#fig,#callout{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <h1>Ｌ型擁壁 構造計算</h1>
+  <div class="meth">8市基準準拠 / 試行くさび法 / 折れ線背面地盤に対応</div>
+  <div class="sub">RC CANTILEVER WALL</div>
+</header>
+
+<div class="grid">
+  <div id="left"></div>
+  <div>
+    <div id="callout"></div>
+    <div id="fig"></div>
+    <div style="margin-top:16px">
+      <div class="tabs">
+        <button id="c0" aria-pressed="true">常 時</button>
+        <button id="c1" aria-pressed="false">中地震時</button>
+        <button id="c2" aria-pressed="false">大地震時</button>
+        <button id="c3" aria-pressed="false">構造計算書</button>
+        <button id="c4" aria-pressed="false">標準構造図</button>
+      </div>
+      <div class="card" id="out"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var rad=function(d){return d*Math.PI/180;};
+var deg=function(r){return r*180/Math.PI;};
+var F=function(x,n){n=(n===undefined)?2:n;return isFinite(x)?x.toFixed(n):"—";};
+var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
+
+function polyProps(pts){
+  var A=0,cx=0,cy=0,i,x1,y1,x2,y2,cr;
+  for(i=0;i<pts.length;i++){
+    x1=pts[i][0];y1=pts[i][1];x2=pts[(i+1)%pts.length][0];y2=pts[(i+1)%pts.length][1];
+    cr=x1*y2-x2*y1;A+=cr;cx+=(x1+x2)*cr;cy+=(y1+y2)*cr;
+  }
+  A/=2;if(Math.abs(A)<1e-12)return{A:0,cx:0,cy:0};
+  return {A:Math.abs(A),cx:cx/(6*A),cy:cy/(6*A)};
+}
+
+/* ============================================================
+   土質の標準値（鉄筋コンクリート造擁壁取扱基準集【八市型共通擁壁】）
+   ============================================================ */
+var SOILS={
+  1:{n:"礫質土",   phi:35, g:18, mu:0.5, note:"表－２ 内部摩擦角35°／表－３ γ=18／表－１ 摩擦係数0.5"},
+  2:{n:"砂質土",   phi:30, g:17, mu:0.4, note:"表－２ 内部摩擦角30°／表－３ γ=17／表－１ 摩擦係数0.4"},
+  3:{n:"粘性土",   phi:25, g:16, mu:0.3, note:"表－２ 内部摩擦角25°／表－３ γ=16／表－１ 摩擦係数0.3"}
+};
+/* CASES
+   fs   : 転倒・滑動の安全率　基準集 表－８
+   eDiv : 合力作用位置の目安（B/eDiv）。基準集(1)カ 常時 B/6、(3)カ 大地震 B/2。
+          中地震は基準集に規定なし → null。いずれも「望ましい」なので合否判定には使わない
+   qaF  : 許容支持力度の割増し　県基準Ⅲ-29 表Ⅲ.２－２
+          常時＝長期許容／中地震＝短期許容（長期の2倍）／大地震＝極限支持力（長期の3倍） */
+var CASES=[
+  {n:"常時",    kh:0,    fs:1.5, eDiv:6,    qaF:1.0, qaN:"長期許容応力度"},
+  {n:"中地震時",kh:0.20, fs:1.2, eDiv:2,    qaF:2.0, qaN:"短期許容応力度（長期の2倍）"},
+  {n:"大地震時",kh:0.25, fs:1.0, eDiv:2,    qaF:3.0, qaN:"極限支持力（長期の3倍）"}
+];
+/* 地震時荷重の組合せ　八市型共通擁壁・第1章第4節 １(2)
+   A = 地震時土圧による荷重（試行くさび側で kh を考慮。躯体慣性力は加算しない）
+   B = 常時土圧 ＋ 擁壁・背面載荷分の地震時慣性力
+       （慣性力は壁面摩擦角の影響を受けないため、土圧側の δ は常時扱い）
+   → 八市方式では、A/Bの地震時荷重を比較して採用ケースを一つ選び、安定・部材の全照査に同じケースを用いる。
+      このHTMLでは公式計算例の荷重集計に合わせ、比較指標を水平力合計ΣHとして明示する。 */
+/* 内24 表「鉄筋コンクリート造擁壁標準構造図の種類」
+   地上高（0.5m刻み）ごとの必要地耐力(kN/㎡)と基礎地盤条件。現地試験等の有無で系列が分かれる */
+var STD={
+  yes:{
+    L:{N:{qa:{1:70,1.5:90,2:100,2.5:120,3:140,3.5:150,4:170,4.5:190,5:200},
+          base:function(H){return H<=2?{C:25,phi:5}:{C:30,phi:20};},pre:"L-N-"},
+       S:{qa:{1:70,1.5:90,2:100,2.5:130,3:150,3.5:160,4:180,4.5:190,5:200},
+          base:function(){return {C:0,phi:30};},pre:"L-S-"}},
+    T:{N:{qa:{1:50,1.5:70,2:90,2.5:100,3:120,3.5:140,4:160,4.5:170,5:180},
+          base:function(H){return H<=2?{C:25,phi:5}:{C:30,phi:20};},pre:"T-N-"},
+       S:{qa:{1:50,1.5:70,2:100,2.5:100,3:130,3.5:150,4:180,4.5:190,5:200},
+          base:function(){return {C:0,phi:30};},pre:"T-S-"}},
+    RL:{N:{qa:{1:50,1.5:50,2:50,2.5:50,3:50,3.5:50,4:50,4.5:50,5:50},
+           base:function(){return {C:30,phi:20};},pre:"\u9006L-N-"},
+        S:{qa:{1:50,1.5:50,2:50},base:function(){return {C:0,phi:30};},pre:"\u9006L-S-"}}
+  },
+  no:{
+    L:{N:{qa:{1:50,1.5:60,2:80},base:function(){return {C:0,phi:0,mu:0.3};},pre:"L-N0-"}},
+    T:{N:{qa:{1:50,1.5:50,2:60},base:function(){return {C:0,phi:0,mu:0.3};},pre:"T-N0-"}}
+  }
+};
+function stdLookup(){
+  var fam=STD[V.siteTest?"yes":"no"];
+  var form=(V.type==="L")?(V.b1>0.01?"T":"L"):"RL";
+  var g=fam[form]&&fam[form][V.soil===3?"N":"S"];
+  if(!g) return {none:true,form:form};
+  var H=Math.round(V.H*2)/2;
+  var q=g.qa[H];
+  if(q===undefined) return {out:true,pre:g.pre,form:form,H:H};
+  return {qaReq:q,base:g.base(H),name:g.pre+H.toFixed(1),H:H,form:form};
+}
+
+var COMBOS=[{k:"A",n:"地震時土圧"},{k:"B",n:"常時土圧＋慣性力"}];
+
+/* ============================================================
+   状態
+   ============================================================ */
+var V={
+  type:"L",                       // L=つま先あり / gyakuL=つま先なし
+  H:3.0, Df:0.6, tf:0.40, tfEdge:0.40,   /* 底版端部厚さ。tfは壁際、tfEdgeは両端 */
+  t1:0.25, t2:0.35, b1:0.40, b3:2.80,
+  gammaC:24.0,
+  backMode:"broken",              // flat / slope / broken
+  L1:1.5, beta:30, dH:1.5,
+  soil:2, phi:30, gammaS:17, q:10, deltaAuto:true, delta:0,
+  baseSoil:2, muMode:"table", phiB:30, mu:0.4, cb:0, qa:150,
+  frontSoil:false,
+  key:false, keyH:0.40, hardGround:false,
+  siteTest:true,                     /* 現地試験等の有無（内24） */
+  muMode:"tanphi", phiB:20,          /* 内25：試験確認 tanφ／試験なし 0.3／表－１ */
+  fc:21, fsY:295,                    /* Fc、鉄筋の規格降伏点 SD295 */
+  drain:"mat",                       /* mat=透水マット δ=φ/2 ／ crush=砕石 δ=2φ/3 */
+  /* 旧配筋入力は保存データ互換のため保持。新しい部材照査は face/surface 別入力を使う */
+  barW:"D16", pitW:250, covW:60,
+  barF:"D16", pitF:250, covF:60,
+  barHeel:"D16", pitHeel:250, barToe:"D16", pitToe:250,
+  barD:"D13", pitD:300,
+  hanch:0.35, barH:"D13", pitH:250,
+  hanchAnchorStem:0, hanchAnchorSlab:0, /* ハンチ斜め筋の直線定着長。図面に寸法がない場合は未入力のまま */
+  hanchDemandLong:0, hanchDemandShort:0, /* ストラット＆タイ等で別途算定したハンチ筋設計引張力 kN/m。0=未入力 */
+  drainT:0.30, stopT:0.05, drainTop:0.30,
+  barW2:"D16", pitW2:250, hSplit:1.20,
+  /* 縦壁配筋：barStemFront/Back は中央部(H/2)、Fixed は固定部(壁根元)の第1層。
+     既存Extraは固定部第2層として扱い、中央部へは加算しない。 */
+  barStemFront:"D16", pitStemFront:250,
+  barStemBack:"D16", pitStemBack:250,
+  barStemFrontFixed:"D16", pitStemFrontFixed:250,
+  barStemBackFixed:"D16", pitStemBackFixed:250,
+  stemFrontExtraOn:false, barStemFrontExtra:"D16", pitStemFrontExtra:250, stemFrontExtraOffset:40,
+  stemBackExtraOn:false, barStemBackExtra:"D16", pitStemBackExtra:250, stemBackExtraOffset:40,
+  /* かかと版上面主筋：第1層＋任意の第2層。第2層オフセットは両層の鉄筋中心間距離 */
+  barHeelTop:"D16", pitHeelTop:250,
+  heelTopExtraOn:false, barHeelTopExtra:"D22", pitHeelTopExtra:250, heelTopExtraOffset:50,
+  /* 追加主筋の配置範囲。縦壁前面を0mとして、かかと方向を正。終端位置はバーの切止め位置。 */
+  heelTopExtraStart:0.0, heelTopExtraEnd:2.5,
+  barHeelBottom:"D16", pitHeelBottom:250,
+  barToeTop:"D16", pitToeTop:250, barToeBottom:"D16", pitToeBottom:250,
+  /* 底版配力筋：上面・下面を独立 */
+  barHeelDistTop:"D13", pitHeelDistTop:300, barHeelDistBottom:"D13", pitHeelDistBottom:300,
+  barToeDistTop:"D13", pitToeDistTop:300, barToeDistBottom:"D13", pitToeDistBottom:300,
+  dwgScale:50,
+  memberOn:true,
+  memberCaseMode:"traditional",   // traditional=各断面ごとにA/B利用率比較／hachishi=ΣHで全体ケースを選択
+  fence:false, Pf:1.0, hf:1.1, fenceCase:"static",
+  /* 基準集 第4節 １(3)：天端＋1.1m に Pf=1kN/m。
+     第2章第2節の計算例は常時のみに載せ、大地震時の荷重集計には算入していないため既定を常時のみとする */
+  // 土圧作用位置は8市公開版の固定仕様：背面土 PA は H/3、積載荷重分 ΔPA は H/2。
+  noWater:true,
+  qMode:"all", qStart:0.0, qEnd:3.0,   /* 載荷区間：縦壁背面天端からの距離 [qStart,qEnd]。旧JSONのqLenは終点距離として移行 */
+  // 排水処理により地下水位の上昇を想定しない（基準集 第4節 (4) 但書）
+  nSlice:36,
+  /* 構造計算書の出力オプション */
+  rpTitle:"", rpSite:"", rpNo:"",
+  rpCond:true, rpLoad:true, rpEarth:true, rpStab:true, rpCombo:true, rpSec:true,
+  rpRef:true, rpNote:true, rpAll:false
+};
+var cs=0, rpOpen=false;
+
+/* ============================================================
+   背面地盤（折れ線）
+   ============================================================ */
+function geom(){
+  var B=(V.type==="L")?(V.b1+V.t2+V.b3):(V.t2+V.b3);
+  var b1=(V.type==="L")?V.b1:0;
+  var yTop=V.Df+V.H;                 // 天端（令第1条第4項：Hは地上高）
+  var xTopBack=b1+V.t1;              // たて壁背面の天端x
+  var xa,xb,dH,beta;
+  if(V.backMode==="flat"){ xa=1e6; xb=1e6; dH=0; beta=0; }
+  else if(V.backMode==="slope"){ xa=xTopBack; beta=V.beta; dH=1e6;
+    xb=1e6; }
+  else { xa=xTopBack+Math.max(V.L1,0); beta=V.beta; dH=Math.max(V.dH,0);
+    xb=xa+((beta>0.01&&beta<89.9)?dH/Math.tan(rad(beta)):0); }
+  return {B:B,b1:b1,yTop:yTop,xTopBack:xTopBack,xa:xa,xb:xb,dH:dH,beta:beta,tf:V.tf,tfEdge:V.tfEdge};
+}
+/* 底版上面高さ：壁際厚 tf から端部厚 tfEdge へ直線テーパー */
+function baseTopAt(x,g){
+  var b1=g.b1, xWall=b1+V.t2, tf=g.tf, te=g.tfEdge;
+  if(b1>1e-9 && x<b1) return te+(tf-te)*Math.max(0,Math.min(1,x/b1));
+  if(x<=xWall) return tf;
+  var L=g.B-xWall;
+  if(L<=1e-9) return tf;
+  return tf+(te-tf)*Math.max(0,Math.min(1,(x-xWall)/L));
+}
+function basePolygon(g){
+  var pts=[[0,0],[g.B,0],[g.B,g.tfEdge],[g.b1+V.t2,g.tf]];
+  if(g.b1>1e-9) pts.push([g.b1,g.tf],[0,g.tfEdge]);
+  else pts.push([0,g.tf]);
+  return pts;
+}
+/* ハンチをコンクリートの独立した三角形断面として定義する。
+   A:壁背面と底版上面の交点、B:壁背面上のハンチ上端、C:底版上面上のハンチ先端。
+   重量・重心・背面土との境界に同一ポリゴンを使用する。 */
+function haunchPolygon(g){
+  /* ハンチ三角形。壁側の辺は鉛直ではなく、実際の縦壁背面の勾配に沿わせる。
+     A=壁背面と底版上面の交点、B=壁背面上のハンチ上端、C=底版上面上の張出し端。 */
+  var xWall=g.b1+V.t2, Hw=g.yTop-g.tf;
+  var h=Math.max(0,Math.min(V.hanch||0,Hw*0.55,Math.max(g.B-xWall,0.001)));
+  if(h<=1e-6) return [];
+  var yB=Math.min(g.tf+h,g.yTop-0.02);
+  var xB=wallBackXAt(yB,g);
+  var xC=Math.min(xWall+h,g.B-1e-6);
+  var A=[xWall,g.tf];
+  var B=[xB,yB];
+  var C=[xC,baseTopAt(xC,g)];
+  var pp=[A,B,C];
+  return polyProps(pp).A>1e-8?pp:[];
+}
+function haunchExtraAt(x,g){
+  /* かかと版上の土重量に重複算入しないよう、壁際以後のハンチ上端と底版上面との差を返す。 */
+  var hp=haunchPolygon(g); if(!hp.length) return 0;
+  var A=hp[0],B=hp[1],C=hp[2];
+  if(x<A[0]-1e-9||x>C[0]+1e-9) return 0;
+  var dx=C[0]-B[0]; if(Math.abs(dx)<1e-9) return 0;
+  var t=Math.max(0,Math.min(1,(x-B[0])/dx));
+  var yTop=B[1]+(C[1]-B[1])*t;
+  return Math.max(0,yTop-baseTopAt(x,g));
+}
+function haunchWidthAtStemY(y,g){
+  /* 壁背面の実座標からハンチ斜辺までの幅。 */
+  var hp=haunchPolygon(g); if(!hp.length) return 0;
+  var A=hp[0],B=hp[1],C=hp[2];
+  if(y<A[1]-1e-9||y>B[1]+1e-9) return 0;
+  var den=B[1]-C[1]; if(Math.abs(den)<1e-9) return 0;
+  var t=Math.max(0,Math.min(1,(B[1]-y)/den));
+  var xRight=B[0]+(C[0]-B[0])*t;
+  var xLeft=wallBackXAt(y,g);
+  return Math.max(0,xRight-xLeft);
+}
+function gY(x,g){
+  if(x<=g.xa) return g.yTop;
+  if(x<=g.xb) return g.yTop+(x-g.xa)*Math.tan(rad(g.beta));
+  return g.yTop+g.dH;
+}
+/* 地表面の頂点（xFrom より背面側） */
+function gVerts(xFrom,xTo,g){
+  var v=[];
+  if(g.xa>xFrom&&g.xa<xTo) v.push([g.xa,g.yTop]);
+  if(g.xb>xFrom&&g.xb<xTo&&g.xb>g.xa+1e-9) v.push([g.xb,g.yTop+g.dH]);
+  return v;
+}
+/* すべり線と地表面の交点 */
+function hitGround(X0,y0,w,g){
+  var tw=Math.tan(rad(w)),segs=[
+    {x1:X0,x2:g.xa, yx:g.xa,  s:0,            y0s:g.yTop, x0s:X0},
+    {x1:g.xa,x2:g.xb,s:Math.tan(rad(g.beta)), y0s:g.yTop, x0s:g.xa},
+    {x1:g.xb,x2:1e7, s:0,     y0s:g.yTop+g.dH, x0s:g.xb}
+  ];
+  for(var i=0;i<segs.length;i++){
+    var sg=segs[i]; if(sg.x2<=sg.x1) continue;
+    var den=tw-sg.s; if(Math.abs(den)<1e-9) continue;
+    var x=(sg.y0s-sg.s*sg.x0s-y0+X0*tw)/den;
+    if(x>=Math.max(sg.x1,X0)-1e-9&&x<=sg.x2+1e-9&&x>X0+1e-6)
+      return {x:x,y:y0+(x-X0)*tw};
+  }
+  return null;
+}
+/* 試行くさび法：仮想背面（x=B の鉛直面）の y0 より上に作用する主働土圧 */
+function wedgeP(y0,g,kh,phi,gammaS,q,delta,X0ov,qStartX,qEndX){
+  var X0=(X0ov===undefined)?g.B:X0ov, yS=gY(X0,g);
+  if(qStartX===undefined) qStartX=g.xTopBack;
+  if(qEndX===undefined) qEndX=Infinity;
+  if(yS-y0<=0.02) return {P:0,omega:NaN,W:0,x:X0};
+  var th=Math.atan(kh||0),best=null;
+  for(var w=0.4;w<=89.6;w+=0.1){
+    var hit=hitGround(X0,y0,w,g); if(!hit) continue;
+    var pts=[[X0,y0],[hit.x,hit.y]];
+    var vs=gVerts(X0,hit.x,g); vs.reverse();
+    vs.forEach(function(p){pts.push(p);});
+    pts.push([X0,yS]);
+    var pp=polyProps(pts); if(pp.A<=0) continue;
+    /* 載荷重はくさび頂面と指定区間 [qStartX,qEndX] の水平重複長だけを見込む */
+    var wq0=Math.max(Math.min(hit.x,qEndX)-Math.max(X0,qStartX),0);
+    var Wsoil=gammaS*pp.A, W=Wsoil+q*wq0;
+    var den=Math.cos(rad(w-phi-delta)); if(den<=1e-6) continue;
+    var P=(W/Math.cos(th))*(Math.sin(rad(w-phi)+th)/den);
+    /* 土圧は W に比例するので、同じすべり面での背面土のみの分を按分で取り出す。
+       基準集の計算例は背面土による土圧 PA と載荷重による土圧 ΔPA を分けて扱う */
+    if(!best||P>best.P) best={P:P,Psoil:(W>1e-9?P*Wsoil/W:P),omega:w,W:W,Wsoil:Wsoil,x:hit.x,y:hit.y,A:pp.A};
+  }
+  if(!best||!(best.P>0)) return {P:0,Psoil:0,omega:NaN,W:0,x:X0};
+  return best;
+}
+
+/* 縦壁背面の実傾斜角と、任意高さにおける背面位置。
+   θは鉛直線から背面までの角度。t2>t1なら上方ほど前面側へ傾く。 */
+function wallBackAngle(g){
+  var Hw=Math.max(g.yTop-V.tf,1e-9);
+  return deg(Math.atan((V.t2-V.t1)/Hw));
+}
+function wallBackXAt(y,g){
+  var Hw=Math.max(g.yTop-V.tf,1e-9);
+  var r=Math.max(0,Math.min(1,(y-V.tf)/Hw));
+  return g.b1+V.t2-(V.t2-V.t1)*r;
+}
+/* 縦壁部材設計用：実背面が傾斜した壁面での試行くさび。
+   安定計算は鉛直仮想背面 wedgeP() のまま、縦壁部材設計だけ本関数を使う。
+   壁面摩擦角は表－７(b)、面の傾斜θは実背面角として合成し、土圧の水平成分を P cos(δ+θ) とする。 */
+function wedgePInclinedWall(y0,g,kh,phi,gammaS,q,delta,qStartX,qEndX){
+  var xTop=g.xTopBack, yTop=g.yTop, x0=wallBackXAt(y0,g);
+  var alpha=wallBackAngle(g), dH=yTop-y0;
+  if(qStartX===undefined) qStartX=xTop;
+  if(qEndX===undefined) qEndX=Infinity;
+  if(dH<=0.02) return {P:0,Psoil:0,omega:NaN,W:0,x:xTop,y:yTop,A:0,theta:alpha};
+  var th=Math.atan(kh||0), best=null;
+  for(var w=0.4;w<=89.6;w+=0.1){
+    var hit=hitGround(x0,y0,w,g);
+    if(!hit||hit.x<=xTop+1e-7) continue;
+    var pts=[[x0,y0],[hit.x,hit.y]];
+    var vs=gVerts(xTop,hit.x,g); vs.reverse();
+    vs.forEach(function(p){pts.push(p);});
+    pts.push([xTop,yTop]);
+    var pp=polyProps(pts); if(pp.A<=1e-10) continue;
+    var wq0=Math.max(Math.min(hit.x,qEndX)-Math.max(xTop,qStartX),0);
+    var Wsoil=gammaS*pp.A, W=Wsoil+q*wq0;
+    var den=Math.cos(rad(w-phi-alpha-delta)); if(den<=1e-6) continue;
+    var P=(W/Math.cos(th))*(Math.sin(rad(w-phi)+th)/den);
+    if(!best||P>best.P) best={P:P,Psoil:(W>1e-9?P*Wsoil/W:P),omega:w,W:W,Wsoil:Wsoil,
+      x:hit.x,y:hit.y,A:pp.A,theta:alpha,wallX:x0,wallTopX:xTop};
+  }
+  if(!best||!(best.P>0)) return {P:0,Psoil:0,omega:NaN,W:0,x:xTop,y:yTop,A:0,theta:alpha};
+  return best;
+}
+
+/* ============================================================
+   計算
+   ============================================================ */
+/* ============================================================
+   壁面摩擦角 δ　基準集 表－７(a)（安定性の照査・基礎底版の部材設計）
+   常時／慣性力＋常時土圧 : δ＝地表面勾配β（β>φ のときは φ）
+   地震時土圧             : sinΔ＝sin(β+θ)/sinφ、θ＝tan⁻¹Kh
+                            tanδ＝sinφ・sin(θ+Δ−β)／(1−sinφ・cos(θ+Δ−β))
+                            ただし β+θ≧φ のときは δ＝φ
+   ============================================================ */
+function deltaFor(beta,phi,kh,seismicEarth){
+  if(!seismicEarth||!(kh>0)) return {d:Math.min(beta,phi),cap:beta>phi,th:0,D:NaN};
+  var th=Math.atan(kh),bt=rad(beta),ph=rad(phi);
+  if(bt+th>=ph-1e-9) return {d:phi,cap:true,th:deg(th),D:NaN};
+  var sD=Math.sin(bt+th)/Math.sin(ph);
+  if(!(sD<=1)) return {d:phi,cap:true,th:deg(th),D:NaN};
+  var D=Math.asin(sD);
+  var den=1-Math.sin(ph)*Math.cos(th+D-bt);
+  if(den<=1e-9) return {d:phi,cap:true,th:deg(th),D:deg(D)};
+  var d=deg(Math.atan(Math.sin(ph)*Math.sin(th+D-bt)/den));
+  if(!isFinite(d)||d<0) d=0;
+  return {d:Math.min(d,phi),cap:d>phi,th:deg(th),D:deg(D)};
+}
+
+/* ci = ケース番号、combo = "A"（地震時土圧）/"B"（常時土圧＋慣性力）。常時は combo 無関係 */
+
+/* ============================================================
+   部材設計　基準集 第2章第2節 1-6・2-5、内25(7)(8)、内26
+   ============================================================ */
+var BARS={D10:{d:9.53,a:0.7133},D13:{d:12.7,a:1.267},D16:{d:15.9,a:1.986},
+          D19:{d:19.1,a:2.865},D22:{d:22.2,a:3.871},D25:{d:25.4,a:5.067},
+          D29:{d:28.6,a:6.424}}; // D29：公称直径28.6mm、断面積642.4mm²（=6.424cm²）
+
+/* 内26 (6)〜(10)／基準集 表－４・表－５ 許容応力度。
+   SD295は計算例1-6に明示された195 N/mm²を採用。その他の規格は表－５のFs/1.5。
+   短期（地震時）の鉄筋引張許容値はFs。 */
+function steelAllowTensionLong(){
+  return Math.abs(V.fsY-295)<1e-8 ? 195 : V.fsY/1.5;
+}
+function allow(ci){
+  var seismic=(ci>0), mult=seismic?2.0:1.0;
+  var sc0=V.fc/3;
+  var tau0=(V.fc<=21)?(V.fc/30):(0.49+V.fc/100);
+  var bond0=(V.fc<=22.5)?(V.fc/15):(0.9+(V.fc*2/75));
+  return {
+    sc:sc0*mult, tau:tau0*mult, bond:bond0*mult,
+    ss:seismic?V.fsY:steelAllowTensionLong(),
+    scFormula:seismic?"(Fc/3) × 2":"Fc/3",
+    tauFormula:seismic?"("+(V.fc<=21?"Fc/30":"0.49 + Fc/100")+") × 2":(V.fc<=21?"Fc/30":"0.49 + Fc/100"),
+    bondFormula:seismic?"("+(V.fc<=22.5?"Fc/15":"0.9 + (Fc × 2/75)")+") × 2":(V.fc<=22.5?"Fc/15":"0.9 + (Fc × 2/75)"),
+    ssFormula:seismic?"Fs":(Math.abs(V.fsY-295)<1e-8?"195（SD295・計算例1-6）":"Fs/1.5"),
+    lab:seismic?"短期許容応力度（地震時・内26）":"長期許容応力度（常時・内26）"
+  };
+}
+
+/* 単鉄筋長方形断面の許容応力度法照査（計算例 1-6 と同じ手順） */
+function rcCheck(M,S,t,barKey,pitch,cover,A){
+  var bar=BARS[barKey]||BARS.D16;
+  var b=100, D=t*100, dd=cover/10+bar.d/20;      // cm
+  var d=D-dd;
+  if(!(d>1)) return {bad:true};
+  var As=bar.a*1000/pitch;                        // ㎠/m
+  var j0=d*7/8;
+  var Mn=Math.abs(M)*1e5, Sn=Math.abs(S)*1e3;     // Ncm/m, N/m
+  var atReq=Mn/(A.ss*100*j0);                     // ㎠/m（ss は N/㎟→N/㎠ は ×100）
+  var phReq=Sn/(A.bond*100*j0);                   // cm/m
+  var n=15, p=As*100/(b*d*100);
+  p=As/(b*d);
+  var k=Math.sqrt(2*n*p+Math.pow(n*p,2))-n*p;
+  var j1=1-k/3;
+  var sc=2*Mn/(k*j1*b*d*d)/100;                   // N/㎟
+  var ss=Mn/(As*j1*d)/100;
+  var tau=Sn/(b*j1*d)/100;
+  var ph=bar.d*Math.PI/10*1000/pitch;             // 周長 cm/m
+  var okA=As>=atReq-1e-9, okP=ph>=phReq-1e-9;
+  var okC=sc<=A.sc+1e-6, okS=ss<=A.ss+1e-6, okT=tau<=A.tau+1e-6;
+  var util=Math.max(sc/Math.max(A.sc,1e-9),ss/Math.max(A.ss,1e-9),tau/Math.max(A.tau,1e-9),
+                    atReq/Math.max(As,1e-9),phReq/Math.max(ph,1e-9));
+  return {D:D,d:d,As:As,k:k,j1:j1,j0:j0,atReq:atReq,phReq:phReq,ph:ph,
+    sc:sc,ss:ss,tau:tau,bar:barKey,pitch:pitch,cover:cover,util:util,
+    okA:okA,okP:okP,okC:okC,okS:okS,okT:okT,
+    ok:okC&&okS&&okT&&okA&&okP};
+}
+
+/* 複数層の主筋を同一引張側で評価する簡易合成断面。
+   As は合算、d は各層Asで加重平均、付着周長は各層を合算する。
+   圧縮側鉄筋の寄与は見込まないため、単鉄筋近似として保守側に扱う。 */
+function rcCheckLayers(M,S,t,layers,cover,A){
+  var b=100,D=t*100,As=0,dSum=0,ph=0,labels=[],invalidLayer=false;
+  var valid=(layers||[]).filter(function(z){return z&&BARS[z.bar]&&z.pitch>0;});
+  if(!valid.length) return {bad:true};
+  valid.forEach(function(z){
+    var bar=BARS[z.bar],Asi=bar.a*1000/z.pitch;
+    var di=D-(cover/10+bar.d/20+(z.offset||0)/10);
+    if(!(di>1)) invalidLayer=true;
+    As+=Asi; dSum+=Asi*di;
+    ph+=bar.d*Math.PI/10*1000/z.pitch;
+    labels.push(z.bar+"@"+F(z.pitch,0)+(z.label?"（"+z.label+"）":(z.offset?"（追加層）":"")));
+  });
+  if(invalidLayer) return {bad:true};
+  var d=dSum/As;
+  if(!(d>1)) return {bad:true};
+  var j0=d*7/8, Mn=Math.abs(M)*1e5, Sn=Math.abs(S)*1e3;
+  var atReq=Mn/(A.ss*100*j0), phReq=Sn/(A.bond*100*j0);
+  var n=15,p=As/(b*d),k=Math.sqrt(2*n*p+Math.pow(n*p,2))-n*p,j1=1-k/3;
+  var sc=2*Mn/(k*j1*b*d*d)/100, ss=Mn/(As*j1*d)/100, tau=Sn/(b*j1*d)/100;
+  var okA=As>=atReq-1e-9,okP=ph>=phReq-1e-9,okC=sc<=A.sc+1e-6,okS=ss<=A.ss+1e-6,okT=tau<=A.tau+1e-6;
+  var util=Math.max(sc/Math.max(A.sc,1e-9),ss/Math.max(A.ss,1e-9),tau/Math.max(A.tau,1e-9),
+                    atReq/Math.max(As,1e-9),phReq/Math.max(ph,1e-9));
+  return {D:D,d:d,As:As,k:k,j1:j1,j0:j0,atReq:atReq,phReq:phReq,ph:ph,
+    sc:sc,ss:ss,tau:tau,bar:labels.join(" + "),pitch:0,cover:cover,util:util,
+    layers:valid.map(function(z){var bar=BARS[z.bar],Asi=bar.a*1000/z.pitch;
+      return {bar:z.bar,pitch:z.pitch,offset:z.offset||0,label:z.label||"",As:Asi,
+        d:D-(cover/10+bar.d/20+(z.offset||0)/10)};}),
+    okA:okA,okP:okP,okC:okC,okS:okS,okT:okT,ok:okC&&okS&&okT&&okA&&okP};
+}
+
+/* 部材設計の壁面摩擦角　表－７(b)：透水マット φ/2、砕石 2φ/3、地震時 φ/2
+   （地表面勾配βとは無関係。安定計算時の表－７(a) とは別系統） */
+function deltaMember(phi,kh){
+  if(kh>0) return {d:phi/2, note:"地震時 φ/2"};
+  return (V.drain==="crush")?{d:2*phi/3,note:"砕石 2φ/3"}:{d:phi/2,note:"透水マット φ/2"};
+}
+
+/* 縦壁の切断位置より上の台形部分の断面積・重量・重心。
+   幅は切断位置で t、天端で t1。重心高さは切断面から、絶対高さは底版下面基準。 */
+function stemSegmentCentroid(yBase,g){
+  var Hw=Math.max(g.yTop-V.tf,1e-9);
+  var yb=Math.max(0,Math.min(Hw,yBase));
+  var h=Math.max(0,Hw-yb);
+  var t=V.t2-(V.t2-V.t1)*(yb/Hw), tTop=V.t1;
+  if(h<=1e-10||t+tTop<=1e-10)
+    return {A:0,W:0,x:g.b1+t/2,y:V.tf+yb,arm:0,h:h,t:t,tTop:tTop};
+  var A=h*(t+tTop)/2;
+  var arm=h*(t+2*tTop)/(3*(t+tTop));
+  var xbar=g.b1+(t*t+t*tTop+tTop*tTop)/(3*(t+tTop));
+  return {A:A,W:A*V.gammaC,x:xbar,y:V.tf+yb+arm,arm:arm,h:h,t:t,tTop:tTop};
+}
+
+/* かかと版上面追加主筋の配置範囲。
+   入力座標は縦壁前面を0mとしてかかと側を正とし、断面位置xは底版前端基準。
+   開始・終端の切止め位置そのものでは有効断面に算入せず、範囲内部だけで算入する。 */
+function heelTopExtraActiveAt(x,g){
+  if(!V.heelTopExtraOn || !isFinite(x)) return false;
+  var rel=x-g.b1;
+  return rel>V.heelTopExtraStart+1e-8 && rel<V.heelTopExtraEnd-1e-8;
+}
+function heelTopExtraOverlapsHeel(g){
+  if(!V.heelTopExtraOn) return false;
+  var heelStart=V.t2, heelEnd=V.t2+(g.B-g.b1-V.t2);
+  return V.heelTopExtraEnd>heelStart+1e-8 && V.heelTopExtraStart<heelEnd-1e-8;
+}
+/* 縦壁・底版の断面力。x は擁壁前端から、y は底版下面から */
+function members(x){
+  var C=x.C,g=x.g,ci=x.ci,A=allow(ci),out={A:A,secs:[]};
+  /* 地震時の部材照査では、荷重組合せA/Bのどちらでも表－７(b)の地震時δ=φ/2を用いる。
+     Bケースは常時土圧だが、照査状態自体は地震時である。 */
+  var dm=deltaMember(V.phi,C.kh),dM=Math.min(dm.d,V.phi);
+  var B=x.B,tf=x.tf,tfAt=function(xx){return baseTopAt(xx,g);};
+  var xWall=x.b1+V.t2,Hw=x.yTop-x.tf,thetaWall=wallBackAngle(g);
+  function layer(bar,pitch,offset,label){return {bar:bar,pitch:pitch,offset:offset||0,label:label||""};}
+  var fixedRebarRange=Math.min(Math.max(V.hSplit||0,0),Hw/2);
+  function stemLayers(face,yBase){
+    var arr=[],isFixed=yBase<fixedRebarRange-1e-8;
+    if(face==="back"){
+      arr.push(layer(isFixed?V.barStemBackFixed:V.barStemBack,
+                     isFixed?V.pitStemBackFixed:V.pitStemBack,0));
+      if(isFixed&&V.stemBackExtraOn)
+        arr.push(layer(V.barStemBackExtra,V.pitStemBackExtra,V.stemBackExtraOffset));
+    }else{
+      arr.push(layer(isFixed?V.barStemFrontFixed:V.barStemFront,
+                     isFixed?V.pitStemFrontFixed:V.pitStemFront,0));
+      if(isFixed&&V.stemFrontExtraOn)
+        arr.push(layer(V.barStemFrontExtra,V.pitStemFrontExtra,V.stemFrontExtraOffset));
+    }
+    return {layers:arr,zone:isFixed?"固定部配筋":"中央部配筋",isFixed:isFixed};
+  }
+  function baseLayers(which,face,xPos){
+    if(which==="heel"){
+      if(face==="top"){
+        var topLayers=[layer(V.barHeelTop,V.pitHeelTop,0)];
+        if(heelTopExtraActiveAt(xPos,g))
+          topLayers.push(layer(V.barHeelTopExtra,V.pitHeelTopExtra,V.heelTopExtraOffset,"追加範囲"));
+        return topLayers;
+      }
+      return [layer(V.barHeelBottom,V.pitHeelBottom,0)];
+    }
+    return [layer(face==="top"?V.barToeTop:V.barToeBottom,
+                  face==="top"?V.pitToeTop:V.pitToeBottom,0)];
+  }
+  /* 8市公開版：縦壁の部材照査位置は、基準集の構造計算例に合わせて固定部・中央部の2断面に限定する。
+     固定部第2層筋は、既存の入力範囲 min(hSplit,Hw/2) に従って固定部断面だけに反映する。 */
+  var ys=[];
+  if(Hw>0.01){
+    ys.push({n:"縦壁（固定部）",yBase:0});
+    ys.push({n:"縦壁（中央部）",yBase:Hw/2});
+  }
+  ys.forEach(function(z){
+    var yBase=Math.max(0,Math.min(Hw,z.yBase)),h=Hw-yBase,yc=x.yTop-h;
+    var t=V.t2-(V.t2-V.t1)*(yBase/Math.max(Hw,1e-9));
+    var w=wedgePInclinedWall(yc,g,x.khEarth,V.phi,V.gammaS,V.q,dM,x.qStartX,x.qEndX);
+    var Ps=Math.min(w.Psoil,w.P),Pq=Math.max(w.P-Ps,0),cs=Math.cos(rad(dM+thetaWall));
+    var PAX=Ps*cs,dPAX=Pq*cs;
+    var M=PAX*(h/3)+dPAX*(h/2),S=PAX+dPAX;
+    var fOn=V.fence&&V.H>=2.0&&(V.fenceCase==="all"||!C.kh);
+    if(fOn){var yf=x.yTop+V.hf;M+=V.Pf*(yf-yc);S+=V.Pf;}
+    var khMemberInert=x.khInert||0;
+    var stemSeg=stemSegmentCentroid(yBase,g);
+    var stemInertialForce=khMemberInert*stemSeg.W;
+    var stemInertialMoment=stemInertialForce*stemSeg.arm;
+    /* テーパー壁の自重慣性力は、切断位置から天端までの台形区間の実重心で作用させる。
+       旧式 h/2 は、上下端厚が異なる台形の重心位置としては不正確。 */
+    if(khMemberInert>0){M+=stemInertialMoment;S+=stemInertialForce;}
+    /* ハンチの躯体慣性力は、慣性力を含むBケースの壁固定部断面にのみ伝達する簡略モデル */
+    if(khMemberInert>0&&yBase<=1e-8){
+      var hp=haunchPolygon(g),hpr=hp.length?polyProps(hp):{A:0,cy:0};
+      var Wh=hpr.A*V.gammaC;
+      M+=khMemberInert*Wh*Math.max(hpr.cy-tf,0);S+=khMemberInert*Wh;
+    }
+    var tensionFace=M>=0?"back":"front";
+    var rebarSel=stemLayers(tensionFace,yBase),layers=rebarSel.layers;
+    var hwAt=haunchWidthAtStemY(g.tf+yBase,g);
+    /* ハンチが圧縮側となる曲げでは、実断面の背面張出し分を有効せいに加える。
+       ハンチが引張側となる曲げでは、引張コンクリートを見込まず壁厚のみを使う。 */
+    var tEff=t+(tensionFace==="front"?hwAt:0);
+    var rr=rcCheckLayers(M,S,tEff,layers,V.covW,A);
+    var otherFace=tensionFace==="back"?"front":"back";
+    var otherLayers=stemLayers(otherFace,yBase).layers;
+    out.secs.push({n:z.n,t:tEff,tWall:t,hanchWidth:hwAt,M:M,S:S,PAX:PAX,dPAX:dPAX,h:h,delta:dM,thetaWall:thetaWall,dnote:dm.note,r:rr,
+      bar:rr.bar,pitch:0,zone:rebarSel.zone,yBase:yBase,checkClass:"formal",
+      stemWeight:stemSeg.W,stemCentroidX:stemSeg.x,stemCentroidY:stemSeg.y,stemCentroidArm:stemSeg.arm,
+      stemInertialForce:stemInertialForce,stemInertialMoment:stemInertialMoment,
+      tensionFace:tensionFace==="back"?"背面":"前面",otherFace:otherFace==="back"?"背面":"前面",
+      otherLayers:otherLayers,face:tensionFace==="back"?"背面（引張側）":"前面（引張側）"});
+  });
+
+  /* テーパー底版：各位置の厚さで上載荷重・地盤反力・ハンチ自重を積分。
+     かかと版の正曲げは上面引張、負曲げは下面引張。 */
+  var v=function(xx){
+    if(x.outside)return 0;
+    if(x.tri){var dd=Math.min(x.d,B-x.d),from=(x.e<0)?B:0,L=3*dd;
+      return x.qmax*Math.max(1-Math.abs(xx-from)/Math.max(L,1e-6),0);}
+    return x.qmin+(x.qmax-x.qmin)*((x.e>=0)?(1-xx/B):(xx/B));
+  };
+  var soilBottomAt=function(xx){return tfAt(xx)+haunchExtraAt(xx,g);};
+  var soilH=function(xx){return Math.max(gY(xx,g)-soilBottomAt(xx),0);};
+  var qLoaded=function(xx){return xx>=x.qStartX-1e-9&&xx<=x.qEndX+1e-9;};
+  var pickWorst=function(arr){if(!arr.length)return null;arr.sort(function(a,b){return b.r.util-a.r.util;});return arr[0];};
+  if(B-xWall>0.05){
+    var Lh=B-xWall,candidatesH=[];
+    /* 8市公開版：かかと版は固定部（縦壁付根）と中央部（張出し長の1/2）の2断面のみ照査する。
+       各断面の断面力は、その断面からかかと端までの荷重・反力を積分して求める。
+       固定部曲げモーメントの上限は、8市計算例と同様に縦壁固定部Mとする。 */
+    var stemFixed=out.secs.filter(function(z){return z.n==="縦壁（固定部）";})[0]||null;
+    var heelMomentLimit=stemFixed?Math.abs(stemFixed.M):Infinity;
+    var heelStations=[
+      {x:xWall,stationIndex:0,label:"固定部"},
+      {x:xWall+Lh/2,stationIndex:1,label:"中央部"}
+    ];
+    heelStations.forEach(function(st){
+      var xs=st.x,nInt=Math.max(24,Math.ceil((B-xs)/Lh*96));
+      var dx=(B-xs)/nInt,Mu=0,Su=0,Md=0,Sd=0;
+      for(var jh=0;jh<nInt;jh++){
+        var xc=xs+(jh+0.5)*dx,arm=xc-xs,th=tfAt(xc),hh=haunchExtraAt(xc,g);
+        var qLoad=qLoaded(xc)?V.q:0;
+        var wUp=(soilH(xc)*V.gammaS+th*V.gammaC+hh*V.gammaC+qLoad)*dx;
+        var wDn=v(xc)*dx;
+        Mu+=wUp*arm;Su+=wUp;Md+=wDn*arm;Sd+=wDn;
+      }
+      var Mraw=Mu-Md;
+      var isHeelFixed=st.stationIndex===0;
+      var heelCapApplied=isHeelFixed&&isFinite(heelMomentLimit)&&Math.abs(Mraw)>heelMomentLimit+1e-9;
+      /* 曲げの符号（引張側）は維持し、固定部の曲げモーメント絶対値だけを上限処理する。 */
+      var Mh=heelCapApplied?(Mraw>=0?1:-1)*heelMomentLimit:Mraw;
+      var faceH=Mh>=0?"top":"bottom";
+      var layH=baseLayers("heel",faceH,xs);
+      var tH=tfAt(xs)+(faceH==="bottom"?haunchExtraAt(xs,g):0);
+      var rrH=rcCheckLayers(Mh,Su-Sd,tH,layH,V.covF,A);
+      candidatesH.push({n:"かかと版"+st.label+"（x="+F(xs,3)+" m）",t:tH,tSlab:tfAt(xs),hanch:haunchExtraAt(xs,g),M:Mh,Mraw:Mraw,
+        MwallFixed:heelMomentLimit,capApplied:heelCapApplied,isFixedRoot:isHeelFixed,
+        heelExtraApplied:faceH==="top"&&heelTopExtraActiveAt(xs,g),
+        heelExtraStart:V.heelTopExtraStart,heelExtraEnd:V.heelTopExtraEnd,stationIndex:st.stationIndex,S:Su-Sd,r:rrH,
+        bar:rrH.bar,pitch:0,x:xs,face:faceH==="top"?"上面（引張側）":"下面（引張側）",tensionFace:faceH==="top"?"上面":"下面",checkClass:"formal"});
+    });
+    candidatesH.forEach(function(z){out.secs.push(z);});
+  }
+  if(x.b1>0.05){
+    /* 8市公開版：つま先版は縦壁との接合部（固定部）1断面のみ照査する。 */
+    var Lt=x.b1,xt=Lt,nIntT=Math.max(24,Math.ceil(xt/Lt*72));
+    var dxT=xt/nIntT,MuT=0,SuT=0,MdT=0,SdT=0;
+    for(var jt=0;jt<nIntT;jt++){
+      var xcT=(jt+0.5)*dxT,armT=xt-xcT,thT=tfAt(xcT);
+      var wFront=V.frontSoil?Math.max(V.Df-thT,0)*V.gammaS:0;
+      var wDown=(wFront+thT*V.gammaC)*dxT,wReact=v(xcT)*dxT;
+      MuT+=wDown*armT;SuT+=wDown;MdT+=wReact*armT;SdT+=wReact;
+    }
+    var Mt=MdT-MuT,faceT=Mt>=0?"bottom":"top",layT=baseLayers("toe",faceT,xt);
+    var rrT=rcCheckLayers(Mt,SdT-SuT,tfAt(xt),layT,V.covF,A);
+    out.secs.push({n:"つま先版固定部（x="+F(xt,3)+" m）",t:tfAt(xt),M:Mt,S:SdT-SuT,r:rrT,stationIndex:1,
+      bar:rrT.bar,pitch:0,x:xt,face:faceT==="bottom"?"下面（引張側）":"上面（引張側）",tensionFace:faceT==="bottom"?"下面":"上面",checkClass:"formal"});
+  }
+  out.ok=out.secs.every(function(z){return z.r.ok;});
+  out.haunchArea=haunchPolygon(g).length?polyProps(haunchPolygon(g)).A:0;
+  out.haunchRebar={bar:V.barH,pitch:V.pitH,As:(BARS[V.barH]||BARS.D13).a*1000/V.pitH};
+  return out;
+}
+
+/* 地震時部材照査：安定計算のA/B代表ケース選定とは分離し、8市基準集の指定照査位置ごとにA/Bを独立照査。
+   同じ物理断面の利用率が大きい荷重ケースを支配ケースとして採用し、安定計算のΣH採用ケースは別途表示。
+   公開用8市版では、公式構造計算例に合わせた断面位置だけを照査する。 */
+function membersEnvelope(x){
+  if(!x) return {A:allow(0),secs:[],ok:false,caseResults:[]};
+  var cases=(x.subs&&x.subs.length)?x.subs:[x];
+  var results=cases.map(function(r){return {x:r,mm:members(r)};});
+  function labelOf(r){
+    if(!r.C.kh) return "常時";
+    return r.C.n+"・"+(r.combo==="A"?"A（地震時土圧）":"B（常時土圧＋慣性力）");
+  }
+  if(results.length===1){
+    results[0].mm.secs.forEach(function(z){
+      z.caseLabel=labelOf(results[0].x);z.governingCombo=results[0].x.combo;
+      z.checkClassLabel="8市指定照査位置";
+    });
+    results[0].mm.formalOk=results[0].mm.secs.every(function(z){return z.r&&z.r.ok;});
+    results[0].mm.formalCount=results[0].mm.secs.length;
+    results[0].mm.supplementalCount=0;
+    results[0].mm.supplementalOk=true;
+    results[0].mm.caseResults=results;
+    results[0].mm.caseMode="単一荷重ケース";
+    results[0].mm.modeKey=V.memberCaseMode;
+    results[0].mm.stabilitySelectedCombo=results[0].x.combo;
+    return results[0].mm;
+  }
+  function keyOf(z){
+    if(z.n.indexOf("縦壁")===0) return "stem:y="+F(z.yBase||0,4);
+    if(z.stationIndex!==undefined && z.n.indexOf("かかと版")===0) return "heel:station="+z.stationIndex;
+    if(z.stationIndex!==undefined && z.n.indexOf("つま先版")===0) return "toe:station="+z.stationIndex;
+    return z.n;
+  }
+  function utilization(z){
+    if(!z||!z.r) return -Infinity;
+    if(z.r.bad) return Infinity;
+    return isFinite(z.r.util)?z.r.util:Infinity;
+  }
+  var selected={},order=[],byKey={};
+  results.forEach(function(row){
+    row.mm.secs.forEach(function(z){
+      var key=keyOf(z),candidate=Object.assign({},z,{
+        caseLabel:labelOf(row.x),governingCombo:row.x.combo
+      });
+      if(!byKey[key]) byKey[key]={};
+      byKey[key][row.x.combo]={M:z.M,S:z.S,util:utilization(z),face:z.face,
+        tensionFace:z.tensionFace,ok:!!(z.r&&z.r.ok),r:z.r,
+        stemWeight:z.stemWeight,stemCentroidX:z.stemCentroidX,stemCentroidY:z.stemCentroidY,
+        stemCentroidArm:z.stemCentroidArm,stemInertialForce:z.stemInertialForce,
+        stemInertialMoment:z.stemInertialMoment,zone:z.zone};
+      if(!selected[key]){selected[key]=candidate;order.push(key);}
+      else {
+        var old=selected[key],uNew=utilization(z),uOld=utilization(old),
+            mNew=Math.abs(z.M||0),mOld=Math.abs(old.M||0),
+            sNew=Math.abs(z.S||0),sOld=Math.abs(old.S||0);
+        /* 同じ物理照査位置についてA/Bを必ず両方計算する。
+           引張側・配筋層がケースで変わる場合も含め、曲げ・せん断・付着・鉄筋応力度を
+           まとめた当該断面の最大利用率で支配ケースを選ぶ。擁壁全体の単一ケースには集約しない。 */
+        if(uNew>uOld+1e-9 || (Math.abs(uNew-uOld)<=1e-9 &&
+          (mNew>mOld+1e-9 || (Math.abs(mNew-mOld)<=1e-9&&sNew>sOld)))) selected[key]=candidate;
+      }
+    });
+  });
+  var secs=order.map(function(key){
+    var z=selected[key];
+    z.caseComparison=byKey[key]||{};
+    z.checkClassLabel="8市指定照査位置";
+    return z;
+  });
+  var stableCombo=x.selectedCombo||((results[1].x.SH>results[0].x.SH)?"B":"A");
+  var merged={A:results[0].mm.A,secs:secs,caseResults:results,
+    loadChoice:x.loadChoice||null,
+    loadSH_A:results.find(function(q){return q.x.combo==="A";})?.x.SH,
+    loadSH_B:results.find(function(q){return q.x.combo==="B";})?.x.SH,
+    stabilitySelectedCombo:stableCombo,selectedCombo:stableCombo,
+    formalOk:secs.filter(function(z){return z.checkClass==="formal";}).every(function(z){return z.r&&z.r.ok;}),
+    supplementalOk:secs.filter(function(z){return z.checkClass==="supplemental";}).every(function(z){return z.r&&z.r.ok;}),
+    formalCount:secs.filter(function(z){return z.checkClass==="formal";}).length,
+    supplementalCount:secs.filter(function(z){return z.checkClass==="supplemental";}).length,
+    ok:secs.every(function(z){return z.r&&z.r.ok;}),
+    haunchArea:results[0].mm.haunchArea,haunchRebar:results[0].mm.haunchRebar};
+  /* 八市の公開計算例に合わせた統一方式。
+     保存済み memberCaseMode の旧値は互換のため読み込み可能だが、A/Bの部材照査ロジックはこの方式に統一する。 */
+  merged.caseMode="A/B両ケースを各部材・各照査位置で独立照査し、不利側を採用";
+  merged.modeKey="hachishi";
+  merged.selectedReason="安定計算のΣH採用と部材照査を分離。部材はA/B両方を位置ごとに計算し、当該位置の最大利用率を採用";
+  return merged;
+}
+
+/* 構造細目　内25(2)・内26(3)、内23(8) */
+function details(){
+  var g=geom(),B=g.B,Hw=g.yTop-V.tf,out=[];
+  var minEnd=function(len){return Math.max(len/10,0.15);};
+  var steel=function(bar,pitch){return (BARS[bar]||BARS.D16).a*1000/pitch;};
+  var sf=steel(V.barStemFront,V.pitStemFront),sb=steel(V.barStemBack,V.pitStemBack);
+  var sfFixed=steel(V.barStemFrontFixed,V.pitStemFrontFixed),sbFixed=steel(V.barStemBackFixed,V.pitStemBackFixed);
+  var sfL=sfFixed+(V.stemFrontExtraOn&&V.hSplit>0?steel(V.barStemFrontExtra,V.pitStemFrontExtra):0);
+  var sbL=sbFixed+(V.stemBackExtraOn&&V.hSplit>0?steel(V.barStemBackExtra,V.pitStemBackExtra):0);
+  var heelTop=steel(V.barHeelTop,V.pitHeelTop),
+      heelTopExtra=V.heelTopExtraOn?steel(V.barHeelTopExtra,V.pitHeelTopExtra):0,
+      heelTopExtraInHeel=heelTopExtraOverlapsHeel(g),
+      heelTopTotal=heelTop+(heelTopExtraInHeel?heelTopExtra:0),
+      heelBottom=steel(V.barHeelBottom,V.pitHeelBottom);
+  var heelDistTop=steel(V.barHeelDistTop,V.pitHeelDistTop),heelDistBottom=steel(V.barHeelDistBottom,V.pitHeelDistBottom);
+  var stemBarKeys=[V.barStemFront,V.barStemBack,V.barStemFrontFixed,V.barStemBackFixed],
+      stemPitches=[V.pitStemFront,V.pitStemBack,V.pitStemFrontFixed,V.pitStemBackFixed];
+  if(V.stemFrontExtraOn){stemBarKeys.push(V.barStemFrontExtra);stemPitches.push(V.pitStemFrontExtra);}
+  if(V.stemBackExtraOn){stemBarKeys.push(V.barStemBackExtra);stemPitches.push(V.pitStemBackExtra);}
+  var bwf=BARS[V.barStemFront]||BARS.D16,bwb=BARS[V.barStemBack]||BARS.D16;
+  var tfReq=Math.max(minEnd(B-g.b1-V.t2),g.b1>0.01?minEnd(g.b1):0);
+  out.push({n:"縦壁の元端の厚さ",v:V.t2,req:minEnd(Hw),ok:V.t2>=minEnd(Hw)-1e-9,
+    s:"部材長さの1/10以上かつ15cm以上（内25 2(1)）　部材長 "+F(Hw,3)+" m"});
+  out.push({n:"縦壁の天端の厚さ",v:V.t1,req:0.25,ok:V.t1>=0.25-1e-9,
+    s:"標準構造図の天端厚の目安250mm"});
+  out.push({n:"底版・元端厚さ",v:V.tf,req:tfReq,ok:V.tf>=tfReq-1e-9,
+    s:"底版の元端（壁際）厚さ。部材長さの1/10以上かつ15cm以上（内25 2(1)）"});
+  out.push({n:"底版・端部厚さ",v:V.tfEdge,req:null,ok:true,status:"参考",
+    s:"端部厚さは元端厚規定の直接判定対象外。端部断面の曲げ・せん断・施工性を別途確認"});
+  var dfReq=Math.max(0.35,0.15*V.H);
+  out.push({n:"根入れ深さ",v:V.Df,req:dfReq,ok:V.Df>=dfReq-1e-9,
+    s:"35cm以上かつ擁壁高さの15/100以上（内25 11）"});
+  out.push({n:"縦壁のかぶり",v:V.covW/1000,req:0.06,ok:V.covW>=60,
+    s:"土に接する部分6cm以上（内26 10(1)）"});
+  out.push({n:"底版のかぶり",v:V.covF/1000,req:0.06,ok:V.covF>=60,
+    s:"土に接する部分6cm以上（内26 10(1)）"});
+  out.push({n:"前面主筋（中央部）",v:sf,req:0,ok:true,unit:"cm2",s:V.barStemFront+"@"+F(V.pitStemFront,0)+" → "+F(sf,3)+" ㎠/m"});
+  out.push({n:"背面主筋（中央部）",v:sb,req:0,ok:true,unit:"cm2",s:V.barStemBack+"@"+F(V.pitStemBack,0)+" → "+F(sb,3)+" ㎠/m"});
+  out.push({n:"前面主筋（固定部・第1層）",v:sfFixed,req:0,ok:true,unit:"cm2",s:V.barStemFrontFixed+"@"+F(V.pitStemFrontFixed,0)+" → "+F(sfFixed,3)+" ㎠/m"});
+  out.push({n:"背面主筋（固定部・第1層）",v:sbFixed,req:0,ok:true,unit:"cm2",s:V.barStemBackFixed+"@"+F(V.pitStemBackFixed,0)+" → "+F(sbFixed,3)+" ㎠/m"});
+  if(V.stemFrontExtraOn) out.push({n:"前面固定部・第2層筋",v:sfL,req:0,ok:true,unit:"cm2",s:V.barStemFrontExtra+"@"+F(V.pitStemFrontExtra,0)+"、固定部第1層に加算。範囲 "+F(Math.min(V.hSplit,Hw/2),2)+" m"});
+  if(V.stemBackExtraOn) out.push({n:"背面固定部・第2層筋",v:sbL,req:0,ok:true,unit:"cm2",s:V.barStemBackExtra+"@"+F(V.pitStemBackExtra,0)+"、固定部第1層に加算。範囲 "+F(Math.min(V.hSplit,Hw/2),2)+" m"});
+  var stemDist=steel(V.barD,V.pitD),stemNeed=Math.max(sf,sb,sfL,sbL)/6;
+  out.push({n:"縦壁配力鉄筋",v:stemDist,req:stemNeed,ok:stemDist>=stemNeed-1e-9,unit:"cm2",
+    s:V.barD+"@"+F(V.pitD,0)+" → "+F(stemDist,3)+" ㎠/m。両面主筋の最大値に対する必要量 "+F(stemNeed,3)+" ㎠/m（内26 4(5)）"});
+  out.push({n:"かかと版上面主筋・第1層",v:heelTop,req:0,ok:true,unit:"cm2",s:V.barHeelTop+"@"+F(V.pitHeelTop,0)+" → "+F(heelTop,3)+" ㎠/m（上面引張時）"});
+  if(V.heelTopExtraOn) out.push({n:"かかと版上面追加主筋（範囲限定）",v:heelTopExtra,req:0,ok:true,unit:"cm2",s:V.barHeelTopExtra+"@"+F(V.pitHeelTopExtra,0)+" → "+F(heelTopExtra,3)+" ㎠/m、範囲 x="+F(V.heelTopExtraStart,3)+"～"+F(V.heelTopExtraEnd,3)+" m（縦壁前面基準）、中心間距離 "+F(V.heelTopExtraOffset,0)+" mm"});
+  if(V.heelTopExtraOn) out.push({n:"かかと版上面主筋・最大合計",v:heelTopTotal,req:0,ok:true,unit:"cm2",s:"追加筋の配置範囲内のみ基本筋＋追加筋＝"+F(heelTopTotal,3)+" ㎠/m。範囲外は第1層 "+F(heelTop,3)+" ㎠/m"});
+  out.push({n:"かかと版下面主筋",v:heelBottom,req:0,ok:true,unit:"cm2",s:V.barHeelBottom+"@"+F(V.pitHeelBottom,0)+" → "+F(heelBottom,3)+" ㎠/m（下面引張時に使用）"});
+  out.push({n:"かかと版上面配力筋",v:heelDistTop,req:heelTopTotal/6,ok:heelDistTop>=heelTopTotal/6-1e-9,unit:"cm2",s:V.barHeelDistTop+"@"+F(V.pitHeelDistTop,0)+"。必要量＝配置範囲内の上面主筋最大合計の1/6（"+F(heelTopTotal/6,3)+" ㎠/m）"});
+  out.push({n:"かかと版下面配力筋",v:heelDistBottom,req:heelBottom/6,ok:heelDistBottom>=heelBottom/6-1e-9,unit:"cm2",s:V.barHeelDistBottom+"@"+F(V.pitHeelDistBottom,0)+"。必要量＝下面主筋の1/6"});
+  if(g.b1>0.01){
+    var toeTop=steel(V.barToeTop,V.pitToeTop),toeBottom=steel(V.barToeBottom,V.pitToeBottom);
+    var toeDistTop=steel(V.barToeDistTop,V.pitToeDistTop),toeDistBottom=steel(V.barToeDistBottom,V.pitToeDistBottom);
+    out.push({n:"つま先版上面主筋",v:toeTop,req:0,ok:true,unit:"cm2",s:V.barToeTop+"@"+F(V.pitToeTop,0)+" → "+F(toeTop,3)+" ㎠/m"});
+    out.push({n:"つま先版下面主筋",v:toeBottom,req:0,ok:true,unit:"cm2",s:V.barToeBottom+"@"+F(V.pitToeBottom,0)+" → "+F(toeBottom,3)+" ㎠/m"});
+    out.push({n:"つま先版上面配力筋",v:toeDistTop,req:toeTop/6,ok:toeDistTop>=toeTop/6-1e-9,unit:"cm2",s:V.barToeDistTop+"@"+F(V.pitToeDistTop,0)+"。主筋の1/6以上"});
+    out.push({n:"つま先版下面配力筋",v:toeDistBottom,req:toeBottom/6,ok:toeDistBottom>=toeBottom/6-1e-9,unit:"cm2",s:V.barToeDistBottom+"@"+F(V.pitToeDistBottom,0)+"。主筋の1/6以上"});
+  }
+  out.push({n:"ハンチ寸法",v:V.hanch,req:V.t2,ok:V.hanch>=V.t2-1e-9,
+    s:"縦壁と底版の交差部は縦壁元端厚以上のハンチ（内25 4(2)）"});
+  var hBar=BARS[V.barH]||BARS.D13, hAs=hBar.a*1000/Math.max(V.pitH,1e-9);
+  var hLd=40*hBar.d/1000, hAreaMm=hAs*100, hTlong=hAreaMm*steelAllowTensionLong()/1000, hTshort=hAreaMm*V.fsY/1000;
+  var hp=haunchPolygon(g), hAng=45;
+  if(hp.length>=3){
+    var dh=Math.abs(hp[1][1]-hp[2][1]), dx=Math.abs(hp[2][0]-hp[1][0]);
+    hAng=deg(Math.atan2(dh,Math.max(dx,1e-9)));
+  }
+  var hAnchorReady=V.hanchAnchorStem>=hLd-1e-9&&V.hanchAnchorSlab>=hLd-1e-9;
+  out.push({n:"ハンチ鉄筋量",v:hAs,req:0,ok:hBar.d>=12.7&&V.pitH<=300+1e-9,unit:"cm2",
+    s:V.barH+"@"+F(V.pitH,0)+" → "+F(hAs,3)+" ㎠/m。径13mm以上・間隔300mm以下の確認"});
+  var hLongDemandOK=V.hanchDemandLong>0&&V.hanchDemandLong<=hTlong+1e-9;
+  var hShortDemandOK=V.hanchDemandShort>0&&V.hanchDemandShort<=hTshort+1e-9;
+  out.push({n:"ハンチ筋の許容引張耐力（長期）",v:hTlong,req:V.hanchDemandLong>0?V.hanchDemandLong:null,
+    ok:V.hanchDemandLong>0?(hLongDemandOK&&hAnchorReady):null,unit:"kN/m",
+    status:V.hanchDemandLong>0?(hLongDemandOK&&!hAnchorReady?"定着未入力":undefined):"未入力",
+    s:"設計引張力 "+(V.hanchDemandLong>0?F(V.hanchDemandLong,2)+" kN/m":"未入力")+"／許容 As×σsa＝"+F(hAreaMm,1)+" mm²/m×"+F(steelAllowTensionLong(),1)+" N/mm²"});
+  out.push({n:"ハンチ筋の許容引張耐力（短期）",v:hTshort,req:V.hanchDemandShort>0?V.hanchDemandShort:null,
+    ok:V.hanchDemandShort>0?(hShortDemandOK&&hAnchorReady):null,unit:"kN/m",
+    status:V.hanchDemandShort>0?(hShortDemandOK&&!hAnchorReady?"定着未入力":undefined):"未入力",
+    s:"設計引張力 "+(V.hanchDemandShort>0?F(V.hanchDemandShort,2)+" kN/m":"未入力")+"／許容 As×Fs＝"+F(hAreaMm,1)+" mm²/m×"+F(V.fsY,0)+" N/mm²"});
+  out.push({n:"ハンチ筋配置角度",v:hAng,req:null,ok:true,unit:"°",status:"参考",
+    s:"ハンチ斜辺に沿う鉄筋角度。引張耐力の水平・鉛直成分は別途方向成分として確認。主筋耐力には加算しない"});
+  out.push({n:"ハンチ筋・壁側の定着長",v:V.hanchAnchorStem,req:hLd,ok:(V.hanchAnchorStem>0?(V.hanchAnchorStem>=hLd-1e-9):null),
+    status:V.hanchAnchorStem>0?undefined:"未入力",s:"直線定着長を入力。必要長＝40d＝"+F(hLd,3)+" m（内26 10(5)）。フック等の定着効果は本簡易判定に含めない"});
+  out.push({n:"ハンチ筋・底版側の定着長",v:V.hanchAnchorSlab,req:hLd,ok:(V.hanchAnchorSlab>0?(V.hanchAnchorSlab>=hLd-1e-9):null),
+    status:V.hanchAnchorSlab>0?undefined:"未入力",s:"直線定着長を入力。必要長＝40d＝"+F(hLd,3)+" m（内26 10(5)）。フック等の定着効果は本簡易判定に含めない"});
+  out.push({n:"複配筋",v:V.H,req:1.0,ok:V.H<=1.0||V.t2>V.t1,
+    s:"高さ1ｍ超の元端は複配筋（内26 4(4)）。前面・背面を別入力"});
+  out.push({n:"鉄筋径・ピッチの細目",v:Math.min.apply(null,stemPitches.concat([V.pitHeelTop,V.pitHeelBottom])),req:300,
+    ok:stemPitches.concat([V.pitHeelTop,V.pitHeelBottom]).every(function(q){return q<=300;})&&
+       stemBarKeys.concat([V.barHeelTop,V.barHeelBottom]).every(function(k){return (BARS[k]||BARS.D16).d>=12.7;}),
+    s:"鉄筋径13mm以上、間隔30cm以下（内25 4(3)）"});
+  return out;
+}
+function calcOne(ci,combo){
+  var C=CASES[ci],kh=C.kh,g=geom();
+  var khEarth=(combo==="B")?0:kh;      // Aは地震時土圧、Bは常時土圧
+  var khInert=(combo==="B")?kh:0;      // 躯体・背面載荷分の慣性力はBケースにのみ加算
+  var B=g.B,tf=V.tf,yTop=g.yTop,b1=g.b1;
+  if(!(V.H>0.2)||!(B>0.2)||!(yTop>tf+0.1)||!(V.t2>=V.t1)||V.t1<=0) return null;
+  if(V.Df<0||V.Df>=V.H+tf) return null;
+  if(V.qMode==="custom" && !(V.qEnd>V.qStart)) return null;
+  if(V.backMode==="slope"&&(V.beta<=0||V.beta>=V.phi-0.5)) return null;   // 一様勾配はβ≧φで発散
+  if(V.backMode==="broken"&&(V.beta<=0||V.beta>=89.5||V.dH<0)) return null;
+
+  var muUse=(V.muMode==="tanphi")?Math.tan(rad(V.phiB)):(V.muMode==="notest"?0.3:V.mu);
+  /* 載荷区間。qStart/qEnd は縦壁背面天端からの水平距離。crest は壁背面からのり面上端まで。 */
+  var qStartX=(V.qMode==="custom")?(g.xTopBack+Math.max(V.qStart,0)):g.xTopBack;
+  var qEndX=(V.qMode==="crest")?((isFinite(g.xb)&&g.xb<1e5)?g.xb:Infinity)
+          :(V.qMode==="custom"?(g.xTopBack+Math.max(V.qEnd,0)):Infinity);
+  var qLim=qEndX; // 旧出力項目との互換用。新計算は qStartX/qEndX の両方を使う。
+  var yS=gY(B,g);                      // 仮想背面の頭
+  var betaV=(B<=g.xa+1e-9)?0:g.beta;   // 仮想背面位置の地表面勾配
+  var dInfo=V.deltaAuto?deltaFor(betaV,V.phi,khEarth,khEarth>0)
+                       :{d:Math.min(V.delta,V.phi),cap:V.delta>V.phi,th:deg(Math.atan(khEarth)),D:NaN};
+  var delta=dInfo.d;
+
+  /* --- 土圧と作用位置（分割して土圧強度分布から求める） --- */
+  var n=Math.max(8,Math.min(60,Math.round(V.nSlice)));
+  var Ps=[],ys=[],i;
+  for(i=0;i<=n;i++){ var y0=yS*(1-i/n); ys.push(y0);
+    Ps.push(wedgeP(y0,g,khEarth,V.phi,V.gammaS,V.q,delta,undefined,qStartX,qEndX)); }
+  var full=Ps[n];                       // y0=0 の全断面
+  if(!(full.P>0)) return null;
+  var num=0,den2=0,slices=[];
+  for(i=0;i<n;i++){
+    var dP=Ps[i+1].P-Ps[i].P, mid=(ys[i]+ys[i+1])/2;
+    if(dP<0) dP=0;
+    num+=dP*mid; den2+=dP;
+    slices.push({y:mid,dP:dP,t:(ys[i]-ys[i+1])});
+  }
+  var hPc=den2>1e-9?num/den2:yS/3;     // 土圧強度分布の重心
+  var hP3=yS/3;                         // 全体を分布高さの1/3
+  /* 基準集 第2章第2節の計算例（1-4(3)エ）は、土圧を背面土による PA と背面積載荷重による ΔPA に
+     分け、作用点をそれぞれ H/3・H/2 として集計している。試行くさび法では同一すべり面上で
+     くさび重量を土のみと載荷重分に按分して分離する */
+  var PA=Math.min(full.Psoil,full.P), dPA=Math.max(full.P-PA,0);
+  var hPk=(full.P>1e-9)?(PA*(yS/3)+dPA*(yS/2))/full.P:yS/3;
+  var hP=hPk;                         // 公開用8市版は PA:H/3 ＋ ΔPA:H/2 に固定
+  var P=full.P, Ph=P*Math.cos(rad(delta)), Pv=P*Math.sin(rad(delta));
+  var betaEq=deg(Math.atan((full.y-yS)/Math.max(full.x-B,1e-6)));
+
+  /* --- 自重 --- */
+  var hPoly=haunchPolygon(g);
+  var bodies=[
+    {n:"テーパー底版", pts:basePolygon(g), g:V.gammaC},
+    {n:"たて壁", pts:[[b1,tf],[b1+V.t2,tf],[b1+V.t1,yTop],[b1,yTop]], g:V.gammaC}
+  ];
+  if(hPoly.length) bodies.push({n:"ハンチ",pts:hPoly,g:V.gammaC});
+  /* 背面土の底面は、ハンチがある区間ではハンチ上面 B-C に沿わせる */
+  var soilPts=[];
+  if(hPoly.length){ soilPts.push(hPoly[1].slice(),hPoly[2].slice()); }
+  else soilPts.push([b1+V.t2,tf]);
+  soilPts.push([B,g.tfEdge],[B,yS]);
+  gVerts(b1+V.t1,B,g).reverse().forEach(function(p){soilPts.push(p);});
+  soilPts.push([b1+V.t1,yTop]);
+  bodies.push({n:"かかと版上の土",pts:soilPts,g:V.gammaS});
+  if(V.frontSoil&&V.Df>tf&&b1>0.01)
+    bodies.push({n:"つま先版上の土",pts:[[0,tf],[b1,tf],[b1,V.Df],[0,V.Df]],g:V.gammaS});
+  bodies=bodies.map(function(b){var p=polyProps(b.pts);
+    return {n:b.n,pts:b.pts,A:p.A,cx:p.cx,cy:p.cy,W:p.A*b.g,g:b.g};});
+
+  /* --- 安定 --- */
+  /* 背面積載荷重の鉛直力。計算例（第2章第2節 1-4(4)）は、かかと版上の積載荷重を
+     鉛直力として集計し、地震時はこれにも慣性力を乗じている */
+  var xWB=b1+V.t1, xqS=Math.max(xWB,qStartX), xqE=Math.min(B,qEndX);
+  var wq=Math.max(xqE-xqS,0), Wq=V.q*wq, xWq=(wq>1e-9?(xqS+xqE)/2:xqS);
+  /* フェンス荷重　基準集 第4節 １(3)：擁壁天端から hf の位置に水平力 Pf */
+  var fenceOn=V.fence&&(V.fenceCase==="all"||!C.kh);
+  var Pfen=fenceOn?V.Pf:0, yFen=yTop+V.hf;
+  var Wbody=bodies.reduce(function(s,b){return s+b.W;},0);
+  var Wsum=Wbody+Wq;
+  var Hin=khInert*Wsum;                                     // 躯体（背面土・積載荷重含む）の慣性力
+  var Min=khInert*(bodies.reduce(function(s,b){return s+b.W*b.cy;},0)+Wq*yS);
+  var SV=Wsum+Pv, SH=Ph+Hin+Pfen;
+  var Mr=bodies.reduce(function(s,b){return s+b.W*b.cx;},0)+Wq*xWq+Pv*B;
+  var Mo=Ph*hP+Min+Pfen*yFen;
+  var d=SV>0?(Mr-Mo)/SV:0, e=B/2-d, eLim=(C.eDiv!==null)?B/C.eDiv:NaN;
+  var FsOt=Mo>1e-9?Mr/Mo:Infinity;
+  /* 滑動抵抗力 RH ＝ C·B ＋ ΣV·μ
+     計算例 2-4(3)：浮き上がりがある場合は B → Xn（中立軸までの距離 Xn＝3{(B/2)−e}）とする */
+  var Xn=3*(B/2-Math.abs(e));
+  var upl=Math.abs(e)>B/6+1e-9;                              // 三角形分布（浮上りあり）
+  var Bc=upl?Math.max(Math.min(Xn,B),0):B;                   // 粘着力が効く有効幅
+  var Rsl=SV*muUse+V.cb*Bc, FsSl=SH>1e-9?Rsl/SH:Infinity;
+  /* 滑動が不足する場合の手当て量。基準集 第1章第2節「突起」（盛土マニュアル P450）
+     (1) 突起の高さは底版幅の10〜15％　(2) 突起なしでも安全率1.0を確保できる底版幅とする
+     (3) 突起は擁壁背面側に設ける　(4) 原則として硬質地盤の場合に限る
+     ※ 突起による抵抗力の算定式は基準集に示されておらず、道路土工-擁壁工指針等によるため、
+        ここでは「不足している抵抗力」までを示し、突起の設計は別途とする */
+  var dRneed=Math.max(C.fs*SH-Rsl,0);                       // 必要な追加抵抗力
+  var muNeed=SV>1e-9?(C.fs*SH-V.cb*Bc)/SV:Infinity;         // 必要摩擦係数
+  var FsNoKey=FsSl;                                          // 突起なしの安全率（前提(2)の判定用）
+  var keyHmin=0.10*B, keyHmax=0.15*B;
+  var keyOkH=V.key?(V.keyH>=keyHmin-1e-9&&V.keyH<=keyHmax+1e-9):null;
+  var keyOkBase=FsNoKey>=1.0-1e-9;                           // 前提(2)
+
+  /* 地盤反力：e は符号付き。最大は必ず合力に近い側に立つ */
+  var ae=Math.abs(e),dEdge=Math.min(d,B-d),tri=ae>B/6+1e-9,qmax,qmin,outside=false;
+  if(SV<=0||d<=0.01*B||d>=0.99*B){ qmax=Infinity;qmin=0;outside=true; }
+  else if(tri){ qmax=2*SV/(3*Math.max(dEdge,1e-6)); qmin=0; }
+  else { qmax=(SV/B)*(1+6*ae/B); qmin=(SV/B)*(1-6*ae/B); }
+  var qaUse=V.qa*C.qaF;
+
+  return {C:C,ci:ci,combo:combo||"A",g:g,B:B,b1:b1,tf:tf,tfEdge:g.tfEdge,yTop:yTop,yS:yS,
+    delta:delta,dInfo:dInfo,betaV:betaV,betaEq:betaEq,khEarth:khEarth,khInert:khInert,
+    P:P,Ph:Ph,Pv:Pv,hP:hP,hP3:hP3,hPc:hPc,omega:full.omega,wx:full.x,wy:full.y,wA:full.A,wW:full.W,
+    slices:slices,bodies:bodies,Wsum:Wsum,Hin:Hin,Min:Min,Pfen:Pfen,yFen:yFen,
+    SV:SV,SH:SH,Mr:Mr,Mo:Mo,
+    d:d,e:e,eLim:eLim,FsOt:FsOt,FsSl:FsSl,Rsl:Rsl,
+    dRneed:dRneed,muNeed:muNeed,FsNoKey:FsNoKey,muUse:muUse,qLim:qLim,qStartX:qStartX,qEndX:qEndX,xqS:xqS,xqE:xqE,Wbody:Wbody,Wq:Wq,xWq:xWq,wq:wq,
+    PA:PA,dPA:dPA,hPk:hPk,Xn:Xn,Bc:Bc,upl:upl,
+    keyHmin:keyHmin,keyHmax:keyHmax,keyOkH:keyOkH,keyOkBase:keyOkBase,
+    qmax:qmax,qmin:qmin,tri:tri,outside:outside,qaUse:qaUse,
+    heelSide:e<0,
+    /* 合力の作用位置は基準集で「望ましい」とされる参考指標。
+       公開用8市版では、中心からの偏心だけを理由に転倒判定をNGにしない。
+       転倒の合否は転倒安全率 FsOt のみで判定し、作用位置は参考表示にとどめる。 */
+    eRef:(C.eDiv!==null)?(ae<=eLim+1e-9):null,
+    ok:{over:FsOt>=C.fs-1e-9,
+        overFs:FsOt>=C.fs-1e-9,
+        slide:FsSl>=C.fs-1e-9,
+        bear:qmax<=qaUse+1e-9}};
+}
+
+/* 地震時はA/Bを別々に計算し、基準集の荷重選択に従って一つのケースを採用する。
+   公式計算例は各ケースの荷重集計として水平力合計ΣHを示しているため、本HTMLではΣHが大きいケースを選ぶ。
+   安定照査のFs・接地圧などをA/Bで混ぜた合成結果にはしない。 */
+function calc(ci){
+  var A=calcOne(ci,"A");
+  if(!A) return null;
+  if(!CASES[ci].kh){
+    A.subs=[A]; A.gov={over:"A",slide:"A",bear:"A"};
+    A.selectedCombo="A"; A.loadChoice={criterion:"単一荷重ケース",selected:"A",SH_A:A.SH,SH_B:null};
+    return A;
+  }
+  var B2=calcOne(ci,"B");
+  if(!B2){ A.subs=[A]; A.gov={over:"A",slide:"A",bear:"A"}; A.selectedCombo="A"; return A; }
+  var chosen=(B2.SH>A.SH+1e-9)?B2:A;
+  var m=Object.assign({},chosen);
+  m.subs=[A,B2];
+  m.gov={over:chosen.combo,slide:chosen.combo,bear:chosen.combo};
+  m.selectedCombo=chosen.combo;
+  m.loadChoice={criterion:"水平力合計ΣH",selected:chosen.combo,SH_A:A.SH,SH_B:B2.SH,
+    reason:"A：地震時土圧による荷重／B：常時土圧＋擁壁自重等の地震時慣性力。ΣHが大きいケースを採用"};
+  m.merged=true;
+  return m;
+}
+
+/* ============================================================
+   図面
+   ============================================================ */
+function layout(items,top,bottom,gap){
+  items.sort(function(a,b){return a.y-b.y;});
+  var n=items.length,i;
+  for(i=0;i<n;i++) items[i].ly=Math.min(Math.max(items[i].y,top),bottom);
+  for(i=1;i<n;i++) if(items[i].ly-items[i-1].ly<gap) items[i].ly=items[i-1].ly+gap;
+  for(i=n-1;i>0;i--) if(items[i].ly>bottom){items[i].ly=bottom-(n-1-i)*gap;
+    if(items[i].ly-items[i-1].ly<gap) items[i-1].ly=items[i].ly-gap;}
+  return items;
+}
+function figSection(r){
+  if(!r) return '<svg class="sect" viewBox="0 0 760 520"></svg>';
+  var VW=760,VH=520,LM=232,g=r.g,B=r.B;
+  /* 水平モードは xa=xb=1e6、一様勾配モードは xb=1e6 の番兵値。
+     これをそのまま描画範囲に使うと縮尺が潰れるので、実際に折れ点がある場合だけ見込む */
+  var brk=(V.backMode==="broken"&&isFinite(g.xb)&&g.xb<1e5)?g.xb+1.0:0;
+  var xEnd=Math.max(brk, B+2.2, r.wx+0.5);
+  var yMax=Math.max(r.yTop,gY(xEnd,g))+0.5;
+  var minX=-0.8,maxX=xEnd,minY=-0.85,maxY=yMax;
+  var k=Math.min((VW-LM-70)/(maxX-minX),VH/(maxY-minY));
+  var ox=62,oy=(VH-(maxY-minY)*k)/2;
+  var X=function(x){return ox+(x-minX)*k;},Y=function(y){return VH-oy-(y-minY)*k;};
+  var P=function(p){return p.map(function(q,i){return (i?"L":"M")+X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1);}).join(" ")+" Z";};
+  var dim=function(x1,y1,x2,y2){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#55666F" stroke-width="1" marker-start="url(#d1)" marker-end="url(#d1)"/>';};
+
+  var s='<svg class="sect" viewBox="0 0 '+VW+' '+VH+'" role="img" aria-label="擁壁の断面図"><defs>'+
+   '<pattern id="s1" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'+
+   '<rect width="9" height="9" fill="#E5DFCE"/><line x1="0" y1="0" x2="0" y2="9" stroke="#C3B896" stroke-width="1"/></pattern>'+
+   '<pattern id="s2" width="8" height="8" patternUnits="userSpaceOnUse">'+
+   '<rect width="8" height="8" fill="#C9D2D6"/><circle cx="2" cy="2" r=".8" fill="#8FA0A8"/><circle cx="6" cy="5.5" r=".7" fill="#8FA0A8"/></pattern>'+
+   '<pattern id="s3" width="9" height="9" patternUnits="userSpaceOnUse">'+
+   '<rect width="9" height="9" fill="#EAE5D6"/><circle cx="3" cy="3" r="1.7" fill="none" stroke="#A89C7C" stroke-width=".8"/>'+
+   '<circle cx="7" cy="7.5" r="1.4" fill="none" stroke="#A89C7C" stroke-width=".8"/></pattern>'+
+   '<marker id="d1" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">'+
+   '<path d="M2,2 L8,8 M8,2 L2,8" stroke="#55666F" stroke-width="1.3"/></marker>'+
+   '<marker id="qa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">'+
+   '<path d="M0,0 L8,4 L0,8 z" fill="#8A6A1F"/></marker></defs>'+
+   '<style>.t{font-family:'+"'SFMono-Regular',Consolas,Menlo,monospace"+';font-size:10.5px;fill:#55666F}'+
+   '.n{font-family:'+"'Hiragino Sans','Yu Gothic',sans-serif"+';font-size:11.5px}</style>';
+
+  /* 背面地盤 */
+  var gp=[[B,r.yS]];
+  gVerts(B,xEnd,g).forEach(function(p){gp.push(p);});
+  gp.push([xEnd,gY(xEnd,g)],[xEnd,0],[B,0]);
+  s+='<path d="'+P(gp)+'" fill="url(#s1)"/>';
+  /* たて壁背面上の土（かかと上） */
+  var sp=[[r.b1+V.t2,r.tf],[B,r.tfEdge],[B,r.yS]];
+  gVerts(r.b1+V.t1,B,g).reverse().forEach(function(p){sp.push(p);});
+  sp.push([r.b1+V.t1,r.yTop]);
+  s+='<path d="'+P(sp)+'" fill="url(#s1)"/>';
+  /* 地表面ライン */
+  var gl=[[r.b1+V.t1,r.yTop]];
+  gVerts(r.b1+V.t1,xEnd,g).forEach(function(p){gl.push(p);});
+  gl.push([xEnd,gY(xEnd,g)]);
+  s+='<polyline points="'+gl.map(function(p){return X(p[0])+","+Y(p[1]);}).join(" ")+'" fill="none" stroke="#8C7F60" stroke-width="2.2"/>';
+  /* 前面地盤 */
+  s+='<path d="'+P([[minX,0],[0,0],[0,V.Df],[minX,V.Df]])+'" fill="url(#s1)"/>';
+  s+='<line x1="'+X(minX)+'" y1="'+Y(V.Df)+'" x2="'+X(0)+'" y2="'+Y(V.Df)+'" stroke="#8C7F60" stroke-width="2.2"/>';
+  /* 透水層（背面） */
+  var tw=0.30;
+  s+='<path d="'+P([[r.b1+V.t2,r.tf],[r.b1+V.t2+tw,r.tf],[r.b1+V.t1+tw,r.yTop],[r.b1+V.t1,r.yTop]])+'" fill="url(#s3)" stroke="#A89C7C" stroke-width="1"/>';
+  /* 躯体 */
+  s+='<path d="'+P(basePolygon(g))+'" fill="url(#s2)" stroke="#14232B" stroke-width="1.8"/>';
+  s+='<path d="'+P([[r.b1,r.tf],[r.b1+V.t2,r.tf],[r.b1+V.t1,r.yTop],[r.b1,r.yTop]])+'" fill="url(#s2)" stroke="#14232B" stroke-width="1.8"/>';
+  var hpSection=haunchPolygon(g);
+  if(hpSection.length) s+='<path d="'+P(hpSection)+'" fill="url(#s2)" stroke="#14232B" stroke-width="1.8"/>';
+  /* 水抜穴 */
+  var ny=Math.max(1,Math.floor((r.yTop-V.Df)/1.5));
+  for(var w=0;w<ny;w++){var yw=V.Df+(r.yTop-V.Df)*(w+0.5)/ny;
+    s+='<circle cx="'+X(r.b1+0.03)+'" cy="'+Y(yw)+'" r="3" fill="#1D4E6B"/>';}
+  /* 載荷重（載荷範囲だけに描く。範囲外は無載荷として明示する） */
+  if(V.q>0){
+    var wallBack=r.g.xTopBack, qS=Math.max(wallBack,r.qStartX), qL=Math.min(r.qEndX,xEnd);
+    if(qL>qS+1e-6){
+      for(var qi=0;qi<10;qi++){
+        var qx=qS+(qi+0.5)*((qL-qS)/10);
+        s+='<line x1="'+X(qx)+'" y1="'+(Y(gY(qx,g))-24)+'" x2="'+X(qx)+'" y2="'+(Y(gY(qx,g))-4)+'" stroke="#8A6A1F" stroke-width="1.3" marker-end="url(#qa)"/>';
+      }
+      s+='<text x="'+X((qS+qL)/2)+'" y="'+(Y(r.yTop)-30)+'" text-anchor="middle" class="t" fill="#8A6A1F">q = '+F(V.q,0)+' kN/m²</text>';
+      if(qS>wallBack+0.05){
+        s+='<line x1="'+X(qS)+'" y1="'+(Y(gY(qS,g))-34)+'" x2="'+X(qS)+'" y2="'+(Y(gY(qS,g))+10)+'" stroke="#8A6A1F" stroke-width="1.2" stroke-dasharray="5 3"/>'+
+           '<text x="'+X((wallBack+qS)/2)+'" y="'+(Y(gY(qS,g))-36)+'" text-anchor="middle" class="t" fill="#8A6A1F">始点より手前は無載荷</text>';
+      }
+      if(qL<xEnd-0.05){
+        s+='<line x1="'+X(qL)+'" y1="'+(Y(gY(qL,g))-34)+'" x2="'+X(qL)+'" y2="'+(Y(gY(qL,g))+10)+'" stroke="#8A6A1F" stroke-width="1.2" stroke-dasharray="5 3"/>'+
+           '<line x1="'+X(qL)+'" y1="'+(Y(gY(qL,g))-30)+'" x2="'+X(xEnd)+'" y2="'+(Y(gY(xEnd,g))-30)+'" stroke="#8A6A1F" stroke-width="1" stroke-dasharray="3 3"/>'+
+           '<text x="'+X((qL+xEnd)/2)+'" y="'+(Y(gY(xEnd,g))-36)+'" text-anchor="middle" class="t" fill="#8A6A1F">終点より奥は無載荷</text>';
+      }
+    }
+  }
+
+  /* 寸法 */
+  var hx=X(minX)+26;
+  s+=dim(hx,Y(V.Df),hx,Y(r.yTop));
+  s+='<text x="'+(hx-7)+'" y="'+((Y(V.Df)+Y(r.yTop))/2)+'" text-anchor="middle" class="t" transform="rotate(-90 '+(hx-7)+' '+((Y(V.Df)+Y(r.yTop))/2)+')">H = '+F(V.H*1000,0)+'</text>';
+  s+=dim(hx+20,Y(0),hx+20,Y(V.Df));
+  s+='<text x="'+(hx+13)+'" y="'+((Y(0)+Y(V.Df))/2)+'" text-anchor="middle" class="t" transform="rotate(-90 '+(hx+13)+' '+((Y(0)+Y(V.Df))/2)+')">根入れ '+F(V.Df*1000,0)+'</text>';
+  s+=dim(X(0),Y(0)+34,X(B),Y(0)+34);
+  s+='<text x="'+((X(0)+X(B))/2)+'" y="'+(Y(0)+47)+'" text-anchor="middle" class="t">底版幅 B = '+F(B*1000,0)+'</text>';
+  if(r.b1>0.01){ s+=dim(X(0),Y(0)+16,X(r.b1),Y(0)+16);
+    s+='<text x="'+((X(0)+X(r.b1))/2)+'" y="'+(Y(0)+12)+'" text-anchor="middle" class="t">'+F(r.b1*1000,0)+'</text>'; }
+  s+=dim(X(r.b1+V.t2),Y(0)+16,X(B),Y(0)+16);
+  s+='<text x="'+((X(r.b1+V.t2)+X(B))/2)+'" y="'+(Y(0)+12)+'" text-anchor="middle" class="t">かかと '+F(V.b3*1000,0)+'</text>';
+  s+=dim(X(r.b1),Y(r.yTop)-18,X(r.b1+V.t1),Y(r.yTop)-18);
+  s+='<text x="'+((X(r.b1)+X(r.b1+V.t1))/2)+'" y="'+(Y(r.yTop)-24)+'" text-anchor="middle" class="t">'+F(V.t1*1000,0)+'</text>';
+  s+='<text x="'+(X(B)+8)+'" y="'+((Y(0)+Y(r.tf))/2+4)+'" class="t">底版厚 '+F(r.tf*1000,0)+'</text>';
+  /* 背面地盤の寸法 */
+  if(V.backMode==="broken"){
+    s+=dim(X(r.b1+V.t1),Y(r.yTop)+22,X(g.xa),Y(r.yTop)+22);
+    s+='<text x="'+((X(r.b1+V.t1)+X(g.xa))/2)+'" y="'+(Y(r.yTop)+35)+'" text-anchor="middle" class="t">小段 '+F(V.L1*1000,0)+'</text>';
+    s+=dim(X(g.xb)+16,Y(r.yTop),X(g.xb)+16,Y(r.yTop+g.dH));
+    s+='<text x="'+(X(g.xb)+22)+'" y="'+((Y(r.yTop)+Y(r.yTop+g.dH))/2+4)+'" class="t">のり面高 '+F(g.dH*1000,0)+'</text>';
+  }
+  if(V.backMode!=="flat"){
+    /* 一様勾配は g.xb が番兵値（1e6）なので、描画範囲内の中間点にラベルを置く */
+    var bx=(V.backMode==="broken")?(g.xa+g.xb)/2:Math.min((g.xa+xEnd)/2,xEnd-0.4);
+    s+='<text x="'+X(bx)+'" y="'+(Y(gY(bx,g))-8)+'" class="t" fill="#8C7F60">β='+F(g.beta,0)+'°（1：'+F(1/Math.tan(rad(g.beta)),2)+'）</text>';
+  }
+
+  /* 名称 */
+  var lx=VW-LM+14,items=[
+    {y:Y(r.yTop-0.15),px:X(r.b1+V.t1/2),py:Y(r.yTop-0.15),t:"たて壁"},
+    {y:Y(r.tf/2),px:X(B*0.66),py:Y(r.tf/2),t:"底版（かかと版）"},
+    {y:Y(r.tf+0.35),px:X(r.b1+V.t2+tw*0.5),py:Y(r.tf+0.35),t:"透水層（栗石・砂利）"},
+    {y:Y(V.Df+(r.yTop-V.Df)*0.5),px:X(r.b1),py:Y(V.Df+(r.yTop-V.Df)*0.5),t:"水抜穴 内径75mm以上"},
+    {y:Y(V.Df),px:X(-0.4),py:Y(V.Df),t:"擁壁の下端（前面地盤面）"},
+    {y:Y(r.yS+0.05),px:X(B),py:Y(r.yS),t:"仮想背面"}
+  ];
+  if(V.backMode==="broken") items.push({y:Y(r.yTop+g.dH*0.5),px:X((g.xa+g.xb)/2),py:Y(gY((g.xa+g.xb)/2,g)),t:"背面のり面"});
+  layout(items,22,VH-16,23).forEach(function(it){
+    s+='<path d="M'+it.px+','+it.py+' L'+(lx-14)+','+it.ly+' L'+(lx-4)+','+it.ly+'" fill="none" stroke="#8A949A" stroke-width=".9"/>'+
+       '<circle cx="'+it.px+'" cy="'+it.py+'" r="2.2" fill="#14232B"/>'+
+       '<text x="'+lx+'" y="'+(it.ly+4)+'" class="n">'+it.t+'</text>';
+  });
+  s+='<text x="'+X(minX)+'" y="'+(VH-8)+'" class="t">単位 mm　'+esc(r.C.n)+'</text>';
+  return s+'</svg>';
+}
+
+
+/* ============================================================
+   図：部材設計　計算例 1-6 の図に倣い、照査断面・作用荷重・鉄筋位置を示す
+   ============================================================ */
+function figMember(r,mm){
+  if(!r||!mm) return '<svg class="sect" viewBox="0 0 760 500"></svg>';
+  var VW=760,VH=500,LM=170,g=r.g,B=r.B,tf=r.tf,b1=r.b1,yTop=r.yTop;
+  var xEnd=B+0.9, minX=-1.15,maxX=xEnd,minY=-1.35,maxY=yTop+0.75;
+  var k=Math.min((VW-LM-70)/(maxX-minX),VH/(maxY-minY));
+  var ox=64,oy=(VH-(maxY-minY)*k)/2;
+  var X=function(x){return ox+(x-minX)*k;},Y=function(y){return VH-oy-(y-minY)*k;};
+  var P=function(p){return p.map(function(q,i){return (i?"L":"M")+X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1);}).join(" ")+" Z";};
+  var Hw=yTop-tf, xWall=b1+V.t2;
+
+  var s='<svg class="sect" viewBox="0 0 '+VW+' '+VH+'" role="img" aria-label="部材設計図"><defs>'+
+   '<marker id="mp" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9E3A28"/></marker>'+
+   '<marker id="mq" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1D4E6B"/></marker>'+
+   '<marker id="mg" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2C6E5B"/></marker></defs>'+
+   '<style>.t{font-family:'+"'SFMono-Regular',Consolas,Menlo,monospace"+';font-size:10px;fill:#55666F}'+
+   '.n{font-family:'+"'Hiragino Sans','Yu Gothic',sans-serif"+';font-size:11px}'+
+   '.hd{font-family:'+"'Hiragino Sans','Yu Gothic',sans-serif"+';font-size:11.5px;font-weight:600}</style>';
+
+  /* 躯体：底版・縦壁・ハンチを実際の別ポリゴンとして描く */
+  s+='<path d="'+P(basePolygon(g))+'" fill="#EDF0F1" stroke="#14232B" stroke-width="1.6"/>';
+  s+='<path d="'+P([[b1,tf],[xWall,tf],[b1+V.t1,yTop],[b1,yTop]])+'" fill="#EDF0F1" stroke="#14232B" stroke-width="1.6"/>';
+  var hpDraw=haunchPolygon(g); if(hpDraw.length) s+='<path d="'+P(hpDraw)+'" fill="#DDE4E7" stroke="#14232B" stroke-width="1.4"/>';
+
+  /* --- 縦壁背面の土圧（断面算定時の作用面：内25(7)） --- */
+  var w0=mm.secs.filter(function(z){return z.n==="縦壁（固定部）";})[0]||mm.secs[mm.secs.length-1]; // 固定部
+  var pxL=42;                              // 図上の土圧図の幅
+  var q0=(w0.dPAX>0)?pxL*0.34:0;           // 載荷重分（矩形）
+  var pts=[];
+  for(var i=0;i<=12;i++){
+    var yy=tf+Hw*i/12, xw=b1+V.t1+(V.t2-V.t1)*(1-(yy-tf)/Hw);
+    pts.push([X(xw)+q0+pxL*(1-(yy-tf)/Hw), Y(yy)]);
+  }
+  var back=[];
+  for(var j=12;j>=0;j--){ var yy2=tf+Hw*j/12, xw2=b1+V.t1+(V.t2-V.t1)*(1-(yy2-tf)/Hw);
+    back.push([X(xw2),Y(yy2)]); }
+  s+='<path d="M'+pts.map(function(a){return a[0].toFixed(1)+","+a[1].toFixed(1);}).join(" L")+
+      ' L'+back.map(function(a){return a[0].toFixed(1)+","+a[1].toFixed(1);}).join(" L")+
+      ' Z" fill="#9E3A28" opacity=".16" stroke="#9E3A28" stroke-width="1.1"/>';
+  if(q0>0){
+    s+='<path d="M'+X(b1+V.t2).toFixed(1)+','+Y(tf).toFixed(1)+' L'+(X(b1+V.t2)+q0).toFixed(1)+','+Y(tf).toFixed(1)+
+       ' L'+(X(b1+V.t1)+q0).toFixed(1)+','+Y(yTop).toFixed(1)+' L'+X(b1+V.t1).toFixed(1)+','+Y(yTop).toFixed(1)+
+       ' Z" fill="#8A6A1F" opacity=".22" stroke="#8A6A1F" stroke-width="1"/>';
+  }
+  /* 作用点の矢印 h/3 と h/2 */
+  var yPA=tf+Hw/3, yQA=tf+Hw/2;
+  s+='<line x1="'+(X(xWall)+pxL+q0+56)+'" y1="'+Y(yPA)+'" x2="'+(X(xWall)+6)+'" y2="'+Y(yPA)+'" stroke="#9E3A28" stroke-width="2" marker-end="url(#mp)"/>';
+  s+='<text x="'+(X(xWall)+pxL+q0+60)+'" y="'+(Y(yPA)+3.5)+'" class="t" fill="#9E3A28">PAX '+F(w0.PAX,1)+' kN/m　h/3</text>';
+  if(q0>0){
+    s+='<line x1="'+(X(xWall)+pxL+q0+56)+'" y1="'+Y(yQA)+'" x2="'+(X(xWall)+6)+'" y2="'+Y(yQA)+'" stroke="#8A6A1F" stroke-width="2" marker-end="url(#mq)"/>';
+    s+='<text x="'+(X(xWall)+pxL+q0+60)+'" y="'+(Y(yQA)+3.5)+'" class="t" fill="#8A6A1F">ΔPAX '+F(w0.dPAX,1)+' kN/m　h/2</text>';
+  }
+  s+='<text x="'+(X(xWall)+8)+'" y="'+(Y(yTop)-8)+'" class="t" fill="#9E3A28">土圧作用面＝縦壁背面（内25(7)）</text>';
+
+  /* --- 照査断面 --- */
+  var marks=[];
+  mm.secs.forEach(function(z,idx){
+    var lab=["\u2460","\u2461","\u2462","\u2463","\u2464","\u2465","\u2466","\u2467"][idx]||String(idx+1);
+    if(z.n.indexOf("縦壁")===0){
+      var h=z.h, yc=yTop-h, xf=b1+(V.t2-V.t1)*0+0, xa=b1, xb=b1+V.t1+(V.t2-V.t1)*(h/Hw);
+      s+='<line x1="'+(X(xa)-16)+'" y1="'+Y(yc)+'" x2="'+(X(xb)+16)+'" y2="'+Y(yc)+
+         '" stroke="#1D4E6B" stroke-width="2" stroke-dasharray="7 3"/>';
+      s+='<circle cx="'+(X(xa)-24)+'" cy="'+Y(yc)+'" r="9" fill="#1D4E6B"/>'+
+         '<text x="'+(X(xa)-24)+'" y="'+(Y(yc)+3.6)+'" text-anchor="middle" class="t" fill="#fff">'+lab+'</text>';
+      marks.push({y:Y(yc),lab:lab,z:z});
+    } else {
+      var xMark=isFinite(z.x)?z.x:(z.n.indexOf("かかと")===0?xWall:b1);
+      s+='<line x1="'+X(xMark)+'" y1="'+(Y(baseTopAt(xMark,g))-14)+'" x2="'+X(xMark)+'" y2="'+(Y(0)+14)+
+         '" stroke="#1D4E6B" stroke-width="2" stroke-dasharray="7 3"/>';
+      s+='<circle cx="'+X(xMark)+'" cy="'+(Y(0)+26)+'" r="9" fill="#1D4E6B"/>'+
+         '<text x="'+X(xMark)+'" y="'+(Y(0)+29.6)+'" text-anchor="middle" class="t" fill="#fff">'+lab+'</text>';
+      marks.push({y:Y(baseTopAt(xMark,g)/2),lab:lab,z:z});
+    }
+  });
+
+  /* --- 底版：上載荷重と地盤反力 --- */
+  var sc=52/Math.max(r.qmax,1);
+  var vAt=function(xx){
+    if(r.outside) return 0;
+    if(r.tri){ var dd=Math.min(r.d,B-r.d), from=(r.e<0)?B:0, L=3*dd;
+      return r.qmax*Math.max(1-Math.abs(xx-from)/Math.max(L,1e-6),0); }
+    return r.qmin+(r.qmax-r.qmin)*((r.e>=0)?(1-xx/B):(xx/B));
+  };
+  var gp="M"+X(0)+","+Y(0);
+  for(var t2=0;t2<=24;t2++){ var xx=B*t2/24; gp+=" L"+X(xx).toFixed(1)+","+(Y(0)+18+vAt(xx)*sc).toFixed(1); }
+  gp+=" L"+X(B)+","+Y(0)+" Z";
+  s+='<path d="'+gp+'" fill="#2C6E5B" opacity=".16" stroke="#2C6E5B" stroke-width="1.2"/>';
+  for(var a2=0;a2<=4;a2++){ var xa2=B*a2/4, hv=vAt(xa2)*sc;
+    if(hv<3) continue;
+    s+='<line x1="'+X(xa2)+'" y1="'+(Y(0)+18+hv)+'" x2="'+X(xa2)+'" y2="'+(Y(0)+20)+'" stroke="#2C6E5B" stroke-width="1.3" marker-end="url(#mg)"/>';
+  }
+  s+='<text x="'+X(B/2)+'" y="'+(Y(0)+18+Math.max(vAt(B/2)*sc,6)+14)+'" text-anchor="middle" class="t" fill="#2C6E5B">'+
+     '地盤反力　q_max '+F(r.qmax,1)+'　q_min '+F(r.qmin,1)+' kN/m²</text>';
+  /* かかと版上の下向き荷重 */
+  var wTop=(Math.max(gY((xWall+B)/2,g)-tf,0)*V.gammaS+tf*V.gammaC+V.q);
+  for(var a3=0;a3<4;a3++){ var xa3=xWall+(B-xWall)*(a3+0.5)/4;
+    s+='<line x1="'+X(xa3)+'" y1="'+(Y(tf)-30)+'" x2="'+X(xa3)+'" y2="'+(Y(tf)-6)+'" stroke="#8A6A1F" stroke-width="1.3" marker-end="url(#mq)"/>';
+  }
+  s+='<text x="'+X((xWall+B)/2)+'" y="'+(Y(tf)-36)+'" text-anchor="middle" class="t" fill="#8A6A1F">上載 '+F(wTop,1)+' kN/m²</text>';
+
+  /* --- 主鉄筋：縦壁前面／背面、底版上面／下面を独立表示 --- */
+  var cw=V.covW/1000, cf=V.covF/1000;
+  var frontPts=[],backPts=[];
+  for(var iw=0;iw<=16;iw++){
+    var yw=tf+Hw*iw/16, tw=V.t2-(V.t2-V.t1)*(iw/16);
+    frontPts.push(X(b1+cw).toFixed(1)+','+Y(yw).toFixed(1));
+    backPts.push(X(b1+tw-cw).toFixed(1)+','+Y(yw).toFixed(1));
+  }
+  s+='<path d="M'+frontPts.join(' L')+'" fill="none" stroke="#1D4E6B" stroke-width="2.1"/>';
+  s+='<path d="M'+backPts.join(' L')+'" fill="none" stroke="#1D4E6B" stroke-width="2.1"/>';
+  var stemSwitchH=Math.min(Math.max(V.hSplit||0,0),Hw/2);
+  if(V.stemFrontExtraOn) s+='<path d="M'+X(b1+cw+V.stemFrontExtraOffset/1000).toFixed(1)+','+Y(tf+0.03)+' L'+X(b1+cw+V.stemFrontExtraOffset/1000).toFixed(1)+','+Y(tf+stemSwitchH)+'" stroke="#1D4E6B" stroke-width="1.5" stroke-dasharray="5 3"/>';
+  if(V.stemBackExtraOn) s+='<path d="M'+X(xWall-cw-V.stemBackExtraOffset/1000).toFixed(1)+','+Y(tf+0.03)+' L'+X(xWall-cw-V.stemBackExtraOffset/1000).toFixed(1)+','+Y(tf+stemSwitchH)+'" stroke="#1D4E6B" stroke-width="1.5" stroke-dasharray="5 3"/>';
+  var topBarPts=[],bottomBarPts=[];
+  for(var ib=0;ib<=20;ib++){
+    var xb=xWall+(B-xWall)*ib/20;
+    topBarPts.push(X(xb).toFixed(1)+','+Y(baseTopAt(xb,g)-cf).toFixed(1));
+    bottomBarPts.push(X(xb).toFixed(1)+','+Y(cf).toFixed(1));
+  }
+  s+='<path d="M'+topBarPts.join(' L')+'" fill="none" stroke="#1D4E6B" stroke-width="2.3"/>';
+  if(V.heelTopExtraOn){
+    var topExtraPts=[],extraStartX=Math.max(xWall,b1+V.heelTopExtraStart),
+        extraEndX=Math.min(B,b1+V.heelTopExtraEnd);
+    if(extraEndX>extraStartX+1e-8){
+      for(var ibe=0;ibe<=20;ibe++){
+        var xbe=extraStartX+(extraEndX-extraStartX)*ibe/20;
+        topExtraPts.push(X(xbe).toFixed(1)+','+Y(baseTopAt(xbe,g)-cf-V.heelTopExtraOffset/1000).toFixed(1));
+      }
+      s+='<path d="M'+topExtraPts.join(' L')+'" fill="none" stroke="#8A6A1F" stroke-width="2" stroke-dasharray="5 3"/>'+
+         '<line x1="'+X(extraEndX).toFixed(1)+'" y1="'+(Y(baseTopAt(extraEndX,g)-cf-V.heelTopExtraOffset/1000)-8).toFixed(1)+'" x2="'+X(extraEndX).toFixed(1)+'" y2="'+(Y(baseTopAt(extraEndX,g)-cf-V.heelTopExtraOffset/1000)+8).toFixed(1)+'" stroke="#8A6A1F" stroke-width="1.8"/>';
+    }
+  }
+  s+='<path d="M'+bottomBarPts.join(' L')+'" fill="none" stroke="#1D4E6B" stroke-width="2.3"/>';
+  if(hpDraw.length) s+='<path d="M'+X(hpDraw[1][0]).toFixed(1)+','+Y(hpDraw[1][1]).toFixed(1)+' L'+X(hpDraw[2][0]).toFixed(1)+','+Y(hpDraw[2][1]).toFixed(1)+'" fill="none" stroke="#1D4E6B" stroke-width="1.7" stroke-dasharray="5 3"/>';
+  s+='<text x="'+(X(b1)-8)+'" y="'+Y(yTop-0.30)+'" text-anchor="end" class="t" fill="#1D4E6B">中央前面 '+esc(V.barStemFront)+'@'+F(V.pitStemFront,0)+'</text>';
+  s+='<text x="'+(X(xWall)+8)+'" y="'+Y(yTop-0.30)+'" class="t" fill="#1D4E6B">中央背面 '+esc(V.barStemBack)+'@'+F(V.pitStemBack,0)+'</text>';
+  s+='<text x="'+(X(b1)-8)+'" y="'+Y(V.tf+Math.max(stemSwitchH*0.55,0.15))+'" text-anchor="end" class="t" fill="#8A6A1F">固定前面 '+esc(V.barStemFrontFixed)+'@'+F(V.pitStemFrontFixed,0)+(V.stemFrontExtraOn?' + '+esc(V.barStemFrontExtra)+'@'+F(V.pitStemFrontExtra,0):'')+'</text>';
+  s+='<text x="'+(X(xWall)+8)+'" y="'+Y(V.tf+Math.max(stemSwitchH*0.55,0.15))+'" class="t" fill="#8A6A1F">固定背面 '+esc(V.barStemBackFixed)+'@'+F(V.pitStemBackFixed,0)+(V.stemBackExtraOn?' + '+esc(V.barStemBackExtra)+'@'+F(V.pitStemBackExtra,0):'')+'</text>';
+  s+='<text x="'+X((xWall+B)/2)+'" y="'+(Y(baseTopAt((xWall+B)/2,g)-cf)-5)+'" text-anchor="middle" class="t" fill="#1D4E6B">上面 '+esc(V.barHeelTop)+'@'+F(V.pitHeelTop,0)+(V.heelTopExtraOn?' + '+esc(V.barHeelTopExtra)+'@'+F(V.pitHeelTopExtra,0)+'（追加筋・x='+F(V.heelTopExtraStart,2)+'～'+F(V.heelTopExtraEnd,2)+'m）':'')+'</text>';
+  s+='<text x="'+X((xWall+B)/2)+'" y="'+(Y(cf)+15)+'" text-anchor="middle" class="t" fill="#1D4E6B">下面 '+esc(V.barHeelBottom)+'@'+F(V.pitHeelBottom,0)+'</text>';
+  s+='<text x="'+X(xWall+Math.max(V.hanch,0.1)*0.5)+'" y="'+(Y(tf+Math.max(V.hanch,0.1)*0.55))+'" class="t" fill="#1D4E6B">ハンチ '+esc(V.barH)+'@'+F(V.pitH,0)+'</text>';
+
+  /* --- 右欄：断面ごとの結果 --- */
+  var rx=VW-LM+6, ry=30;
+  s+='<text x="'+rx+'" y="'+ry+'" class="hd">照査断面</text>';
+  ry+=8;
+  marks.forEach(function(mk){
+    ry+=20;
+    var z=mk.z, ok=z.r.ok;
+    s+='<circle cx="'+(rx+8)+'" cy="'+(ry-3)+'" r="8" fill="'+(ok?"#2C6E5B":"#9E3A28")+'"/>'+
+       '<text x="'+(rx+8)+'" y="'+(ry+0.6)+'" text-anchor="middle" class="t" fill="#fff">'+mk.lab+'</text>';
+    s+='<text x="'+(rx+22)+'" y="'+ry+'" class="n">'+esc(z.n)+'</text>';
+    ry+=14;
+    if(!z.r.bad){
+      s+='<text x="'+(rx+22)+'" y="'+ry+'" class="t">M='+F(z.M,1)+'　S='+F(z.S,1)+'</text>'; ry+=13;
+      s+='<text x="'+(rx+22)+'" y="'+ry+'" class="t" fill="'+(z.r.okS?"#55666F":"#9E3A28")+'">σs='+F(z.r.ss,0)+
+         ' / '+F(mm.A.ss,0)+'</text>'; ry+=13;
+      s+='<text x="'+(rx+22)+'" y="'+ry+'" class="t" fill="'+(z.r.okC?"#55666F":"#9E3A28")+'">σc='+F(z.r.sc,2)+
+         ' / '+F(mm.A.sc,1)+'　τ='+F(z.r.tau,2)+'</text>'; ry+=6;
+    }
+    s+='<line x1="'+rx+'" y1="'+ry+'" x2="'+(VW-14)+'" y2="'+ry+'" stroke="#C5CDD1" stroke-width="1"/>';
+  });
+  s+='<text x="'+rx+'" y="'+(VH-16)+'" class="t">単位 kN・m　'+esc(r.C.n)+'　'+esc(mm.A.lab)+'</text>';
+  return s+'</svg>';
+}
+
+
+/* ============================================================
+   図：標準構造図　基準集 第2章第1節の標準構造図の体裁を再現する
+   ============================================================ */
+function mmv(v){return Math.round(v*1000).toLocaleString("en-US");}
+/* 寸法線：両端に黒丸と引出線。実物の作図法に合わせる */
+function dH(x1,x2,y,txt,ext){
+  ext=(ext===undefined)?9:ext;
+  var a=Math.min(x1,x2),b=Math.max(x1,x2);
+  var s='<line x1="'+a+'" y1="'+y+'" x2="'+b+'" y2="'+y+'" stroke="#14232B" stroke-width=".7"/>';
+  [a,b].forEach(function(x){
+    s+='<circle cx="'+x+'" cy="'+y+'" r="2.1" fill="#14232B"/>'+
+       '<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(y+ext)+'" stroke="#14232B" stroke-width=".55"/>';
+  });
+  return s+'<text x="'+((a+b)/2)+'" y="'+(y-5)+'" text-anchor="middle" class="dm">'+esc(txt)+'</text>';
+}
+function dV(y1,y2,x,txt,ext){
+  ext=(ext===undefined)?9:ext;
+  var a=Math.min(y1,y2),b=Math.max(y1,y2);
+  var s='<line x1="'+x+'" y1="'+a+'" x2="'+x+'" y2="'+b+'" stroke="#14232B" stroke-width=".7"/>';
+  [a,b].forEach(function(y){
+    s+='<circle cx="'+x+'" cy="'+y+'" r="2.1" fill="#14232B"/>'+
+       '<line x1="'+x+'" y1="'+y+'" x2="'+(x+ext)+'" y2="'+y+'" stroke="#14232B" stroke-width=".55"/>';
+  });
+  return s+'<text x="'+(x-6)+'" y="'+((a+b)/2)+'" text-anchor="middle" class="dm" transform="rotate(-90 '+(x-6)+' '+((a+b)/2)+')">'+esc(txt)+'</text>';
+}
+/* 鉄筋の断面表示（●）を線上に等間隔で打つ */
+function barDots(x1,y1,x2,y2,pitch,scale){
+  var L=Math.hypot(x2-x1,y2-y1), n=Math.max(1,Math.round(L/Math.max(pitch/1000*scale,6)));
+  var s="";
+  for(var i=0;i<=n;i++){
+    var t=i/n;
+    s+='<circle cx="'+(x1+(x2-x1)*t).toFixed(1)+'" cy="'+(y1+(y2-y1)*t).toFixed(1)+'" r="1.7" fill="#14232B"/>';
+  }
+  return s;
+}
+/* 栗石記号 */
+function cobble(cx,cy,w,h){
+  var s="",cols=Math.max(2,Math.round(w/9)),rows=Math.max(2,Math.round(h/9));
+  for(var i=0;i<cols;i++) for(var j=0;j<rows;j++)
+    s+='<ellipse cx="'+(cx+(i+0.5)*w/cols)+'" cy="'+(cy+(j+0.5)*h/rows)+'" rx="4" ry="5" fill="none" stroke="#14232B" stroke-width=".8"/>';
+  return s;
+}
+/* 引出線＋鉄筋を横切るスラッシュ（実物の呼び表示） */
+function callout(x0,y0,x1,y1,txt,anchor){
+  var s='<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'" stroke="#14232B" stroke-width=".7"/>';
+  for(var i=1;i<=3;i++){
+    var t=i/4, px=x0+(x1-x0)*t, py=y0+(y1-y0)*t;
+    s+='<line x1="'+(px-5)+'" y1="'+(py+4)+'" x2="'+(px+5)+'" y2="'+(py-4)+'" stroke="#14232B" stroke-width=".7"/>';
+  }
+  return s+'<text x="'+(x1+(anchor==="end"?-4:4))+'" y="'+(y1-4)+'" text-anchor="'+(anchor||"start")+'" class="rb">'+esc(txt)+'</text>';
+}
+
+function figStdDwg(r,me){
+  if(!r) return "";
+  var W=1000,H=1330,B=r.B,tf=r.tf,b1=r.b1,yTop=r.yTop,Hw=yTop-tf,xWall=b1+V.t2;
+  var SL=stdLookup();
+  var tName=(SL&&SL.name)?SL.name:"—";
+  var soilN=SOILS[V.soil].n;
+  var formN=(V.type!=="L")?"逆Ｌ型擁壁":(b1>0.01?"Ｔ型擁壁":"Ｌ型擁壁");
+  var bw2=V.barStemBack, pw2=V.pitStemBack, hsp=Math.min(Math.max(V.hSplit||0,0),Hw/2);
+
+  var s='<svg class="sect" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="標準構造図">'+
+   '<defs>'+
+   '<pattern id="hs" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'+
+   '<line x1="0" y1="0" x2="0" y2="9" stroke="#14232B" stroke-width=".7"/></pattern>'+
+   '<pattern id="cr" width="10" height="10" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">'+
+   '<line x1="0" y1="0" x2="0" y2="10" stroke="#14232B" stroke-width=".7"/></pattern>'+
+   '<marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">'+
+   '<path d="M0,1 L9,4.5 L0,8" fill="none" stroke="#14232B" stroke-width="1.2"/></marker>'+
+   '</defs>'+
+   '<style>'+
+   '.ttl{font-family:'+"'Hiragino Mincho ProN','Yu Mincho',serif"+';font-size:25px;letter-spacing:.14em;fill:#14232B}'+
+   '.bx{font-family:'+"'Hiragino Mincho ProN','Yu Mincho',serif"+';font-size:14px;letter-spacing:.08em;fill:#14232B}'+
+   '.sm{font-family:'+"'Hiragino Mincho ProN','Yu Mincho',serif"+';font-size:12px;letter-spacing:.04em;fill:#14232B}'+
+   '.dm{font-family:'+"'SFMono-Regular',Consolas,monospace"+';font-size:10.5px;fill:#14232B}'+
+   '.rb{font-family:'+"'SFMono-Regular',Consolas,monospace"+';font-size:11px;fill:#14232B}'+
+   '.cap{font-family:'+"'Hiragino Mincho ProN','Yu Mincho',serif"+';font-size:17px;letter-spacing:.14em;fill:#14232B}'+
+   '</style>'+
+   '<rect x="12" y="12" width="'+(W-24)+'" height="'+(H-24)+'" fill="#fff" stroke="#14232B" stroke-width="1.5"/>';
+
+  /* ---------- 表題欄・凡例 ---------- */
+  s+='<rect x="596" y="30" width="368" height="36" fill="none" stroke="#14232B" stroke-width="1.2"/>'+
+     '<line x1="702" y1="30" x2="702" y2="66" stroke="#14232B" stroke-width="1.2"/>'+
+     '<text x="649" y="53" text-anchor="middle" class="bx">タイプ名称</text>'+
+     '<text x="833" y="54" text-anchor="middle" class="ttl" style="font-size:19px">'+esc(tName)+'</text>';
+  s+='<text x="62" y="106" class="ttl">'+esc(formN)+'　高さ'+F(V.H,1)+'ｍ　'+esc(soilN)+'</text>';
+  s+='<text x="778" y="94" class="sm">縮尺　1／'+F(V.dwgScale,0)+'</text>'+
+     '<text x="778" y="111" class="sm">単位　mm</text>';
+  s+='<text x="596" y="138" class="sm">凡例</text>'+
+     '<rect x="596" y="146" width="368" height="62" fill="none" stroke="#14232B" stroke-width="1.2"/>'+
+     '<line x1="596" y1="177" x2="964" y2="177" stroke="#14232B" stroke-width="1.2"/>'+
+     '<line x1="740" y1="146" x2="740" y2="208" stroke="#14232B" stroke-width="1.2"/>'+
+     '<rect x="628" y="155" width="80" height="14" fill="url(#hs)" stroke="#14232B" stroke-width=".8"/>'+
+     '<text x="752" y="167" class="bx">捨てコンクリート</text>'+
+     '<rect x="628" y="186" width="80" height="14" fill="url(#cr)" stroke="#14232B" stroke-width=".8"/>'+
+     '<text x="752" y="198" class="bx">砕石</text>';
+
+  /* ================= 断面図 ================= */
+  var CW=245,CH=330,CX=126,CY=268;
+  var k=Math.min(CW/Math.max(B,0.1),CH/Math.max(yTop,0.1));
+  var ox=CX,oy=CY+CH;
+  var X=function(x){return ox+x*k;},Y=function(y){return oy-y*k;};
+  var P=function(pp){return pp.map(function(q,i){return (i?"L":"M")+X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1);}).join(" ")+" Z";};
+  var hc=Math.min(V.hanch,Math.max(B-xWall,0.05),Hw*0.55);
+  var tfEnd=V.tfEdge;
+  var dT=V.drainT, dTop=Math.min(V.drainTop,Hw*0.4);
+  var cw=V.covW/1000, cf=V.covF/1000;
+
+  /* 砕石・捨てコンクリート */
+  s+='<rect x="'+X(-0.15)+'" y="'+Y(0)+'" width="'+((B+0.30)*k)+'" height="'+(0.05*k)+'" fill="url(#hs)" stroke="#14232B" stroke-width=".7"/>';
+  s+='<rect x="'+X(-0.22)+'" y="'+(Y(0)+0.05*k)+'" width="'+((B+0.44)*k)+'" height="'+(0.10*k)+'" fill="url(#cr)" stroke="#14232B" stroke-width=".7"/>';
+  /* 躯体（底版は壁際 tf からつま先・かかと端 tfEdge へテーパー） */
+  s+='<path d="'+P([[0,0],[B,0],[B,tfEnd],[xWall+hc,tf],[xWall,tf+hc],[b1+V.t1,yTop],[b1,yTop],[b1,tf],[0,tfEnd]])+
+     '" fill="#fff" stroke="#14232B" stroke-width="1.8"/>';
+  /* 透水層（縦壁背面に沿う平行四辺形）＋栗石＋止水コンクリート */
+  var dyB=tf+hc, dyT=yTop-dTop;
+  var xbB=xWall, xbT=b1+V.t1+(xWall-(b1+V.t1))*(1-(dyT-tf)/Hw);
+  s+='<path d="'+P([[xbB,dyB],[xbB+dT,dyB],[xbT+dT,dyT],[xbT,dyT]])+'" fill="none" stroke="#14232B" stroke-width="1.2"/>';
+  s+=cobble(X(xbT),Y(dyT),dT*k,26);
+  s+=cobble(X(xbB),Y(dyB)-30,dT*k,26);
+  s+='<rect x="'+X(xbB)+'" y="'+(Y(dyB)-V.stopT*k)+'" width="'+(dT*k)+'" height="'+(V.stopT*k)+'" fill="url(#hs)" stroke="#14232B" stroke-width=".8"/>';
+  /* 地表面（前面）のハッチ */
+  s+='<line x1="'+X(-0.55)+'" y1="'+Y(V.Df)+'" x2="'+X(b1)+'" y2="'+Y(V.Df)+'" stroke="#14232B" stroke-width=".9"/>';
+  for(var gi=0;gi<4;gi++){ var gx=X(-0.42)+gi*9;
+    s+='<line x1="'+gx+'" y1="'+(Y(V.Df)+9)+'" x2="'+(gx+9)+'" y2="'+Y(V.Df)+'" stroke="#14232B" stroke-width=".7"/>'; }
+  /* --- 鉄筋 --- */
+  /* 縦壁 前面筋・背面筋（かぶり位置。壁のテーパーに沿う） */
+  var fT=X(b1+cw), fB=X(b1+cw), bB=X(xWall-cw), bT=X(b1+V.t1-cw);
+  s+='<line x1="'+fB+'" y1="'+Y(tf)+'" x2="'+fT+'" y2="'+Y(yTop-0.03)+'" stroke="#14232B" stroke-width="1.2"/>';
+  s+=barDots(fB,Y(tf),fT,Y(yTop-0.03),V.pitD,k);
+  s+='<line x1="'+bB+'" y1="'+Y(tf)+'" x2="'+bT+'" y2="'+Y(yTop-0.03)+'" stroke="#14232B" stroke-width="1.2"/>';
+  s+=barDots(bB,Y(tf),bT,Y(yTop-0.03),V.pitD,k);
+  /* 呼び径の切替（下部主筋） */
+  if(hsp>0.05&&(V.stemFrontExtraOn||V.stemBackExtraOn)){
+    var ys=tf+hsp;
+    s+='<line x1="'+X(b1)+'" y1="'+Y(ys)+'" x2="'+X(xWall)+'" y2="'+Y(ys)+'" stroke="#14232B" stroke-width=".8" stroke-dasharray="6 3"/>';
+  }
+  /* 底版 上端筋・下端筋 */
+  s+='<line x1="'+X(cf)+'" y1="'+Y(cf)+'" x2="'+X(B-cf)+'" y2="'+Y(cf)+'" stroke="#14232B" stroke-width="1.2"/>';
+  s+=barDots(X(cf),Y(cf),X(B-cf),Y(cf),V.pitD,k);
+  s+='<line x1="'+X(b1)+'" y1="'+Y(tf-cf)+'" x2="'+X(B-cf)+'" y2="'+Y(tfEnd-cf)+'" stroke="#14232B" stroke-width="1.2"/>';
+  s+=barDots(X(b1),Y(tf-cf),X(B-cf),Y(tfEnd-cf),V.pitD,k);
+  /* ハンチ鉄筋（破線） */
+  s+='<line x1="'+X(xWall+hc)+'" y1="'+Y(tf-cf)+'" x2="'+X(b1+cw)+'" y2="'+Y(tf+hc)+'" stroke="#14232B" stroke-width="1" stroke-dasharray="7 4"/>';
+  s+='<line x1="'+X(xWall+hc*0.55)+'" y1="'+Y(tf-cf)+'" x2="'+X(xWall+hc*0.55)+'" y2="'+Y(tf+hc*0.75)+'" stroke="#14232B" stroke-width="1" stroke-dasharray="7 4"/>';
+  /* 水抜穴 */
+  var nw=Math.max(1,Math.floor(Hw/1.5));
+  for(var w2=0;w2<nw;w2++){ var yw=tf+Hw*(w2+0.6)/nw;
+    s+='<line x1="'+X(b1)+'" y1="'+Y(yw)+'" x2="'+X(xWall*0.94)+'" y2="'+Y(yw+0.04)+'" stroke="#14232B" stroke-width="1.3"/>'; }
+  /* 引出し */
+  var lx=X(B)+16;
+  s+='<line x1="'+X(xbT+dT*0.5)+'" y1="'+(Y(dyT)+(Y(dyB)-Y(dyT))*0.42)+'" x2="'+lx+'" y2="'+(Y(dyT)+40)+'" stroke="#14232B" stroke-width=".7"/>'+
+     '<line x1="'+lx+'" y1="'+(Y(dyT)+40)+'" x2="'+(lx+150)+'" y2="'+(Y(dyT)+40)+'" stroke="#14232B" stroke-width=".7"/>'+
+     '<text x="'+lx+'" y="'+(Y(dyT)+36)+'" class="sm">透水層（栗石・砕石）</text>';
+  s+='<line x1="'+X(xbB+dT*0.5)+'" y1="'+(Y(dyB)-V.stopT*k/2)+'" x2="'+lx+'" y2="'+(Y(dyB)+6)+'" stroke="#14232B" stroke-width=".7"/>'+
+     '<line x1="'+lx+'" y1="'+(Y(dyB)+6)+'" x2="'+(lx+180)+'" y2="'+(Y(dyB)+6)+'" stroke="#14232B" stroke-width=".7"/>'+
+     '<text x="'+lx+'" y="'+(Y(dyB)+2)+'" class="sm">止水コンクリート（厚さ'+mmv(V.stopT)+'）</text>';
+  s+='<line x1="'+X(xWall+hc*0.55)+'" y1="'+Y(tf+hc*0.4)+'" x2="'+lx+'" y2="'+(Y(tf)+2)+'" stroke="#14232B" stroke-width=".7"/>'+
+     '<text x="'+lx+'" y="'+(Y(tf)-2)+'" class="rb">'+esc(V.barH)+'@'+F(V.pitH,0)+'</text>'+
+     '<text x="'+lx+'" y="'+(Y(tf)+15)+'" class="sm">（ハンチ鉄筋）</text>';
+  /* 寸法 */
+  s+=dV(Y(0),Y(yTop),CX-92,mmv(yTop),12);
+  s+=dV(Y(0),Y(yTop)+0,CX-68,"",0);
+  s+=dV(Y(V.Df),Y(yTop),CX-68,mmv(V.H),12);
+  s+=dV(Y(0),Y(V.Df),CX-68,mmv(V.Df),12);
+  s+=dV(Y(0),Y(tf),CX-44,mmv(tf),12);
+  s+=dV(Y(0),Y(tfEnd),X(B)+18,mmv(tfEnd),10);
+  s+=dH(X(b1),X(b1+V.t1),Y(yTop)-30,mmv(V.t1),-9);
+  s+=dH(X(b1+V.t1),X(b1+V.t1+dT),Y(yTop)-48,mmv(dT),-27);
+  s+=dV(Y(dyT),Y(yTop),X(xbT+dT)+26,mmv(dTop),10);
+  if(b1>0.01) s+=dH(X(0),X(b1),Y(0)+46,mmv(b1));
+  s+=dH(X(b1),X(xWall),Y(0)+46,mmv(V.t2));
+  s+=dH(X(xWall),X(B),Y(0)+46,mmv(B-xWall));
+  s+=dH(X(0),X(B),Y(0)+70,mmv(B));
+  /* ハンチ寸法欄 */
+  s+='<rect x="42" y="'+(Y(0)+88)+'" width="116" height="40" fill="none" stroke="#14232B" stroke-width="1"/>'+
+     '<text x="100" y="'+(Y(0)+104)+'" text-anchor="middle" class="sm">ハンチ寸法</text>'+
+     '<text x="100" y="'+(Y(0)+121)+'" text-anchor="middle" class="dm">'+mmv(hc)+' × '+mmv(hc)+'</text>';
+
+  /* ================= 縦壁配筋図 ================= */
+  var EX=586,EW=296,ey0=286,eH=340;
+  var half=EW/2-8, ex0=EX+6, ec=ex0+half+8;
+  s+='<line x1="'+ec+'" y1="'+(ey0-42)+'" x2="'+ec+'" y2="'+(ey0+eH+10)+'" stroke="#14232B" stroke-width="1" stroke-dasharray="14 4 3 4"/>';
+  s+='<line x1="'+(ec-6)+'" y1="'+(ey0-30)+'" x2="'+(ec-62)+'" y2="'+(ey0-30)+'" stroke="#14232B" stroke-width="1.1" marker-end="url(#ar)"/>'+
+     '<line x1="'+(ec+6)+'" y1="'+(ey0-30)+'" x2="'+(ec+62)+'" y2="'+(ey0-30)+'" stroke="#14232B" stroke-width="1.1" marker-end="url(#ar)"/>'+
+     '<text x="'+(ec-78)+'" y="'+(ey0-26)+'" text-anchor="end" class="cap" style="font-size:15px">前面</text>'+
+     '<text x="'+(ec+78)+'" y="'+(ey0-26)+'" class="cap" style="font-size:15px">背面</text>';
+  var splitY=(hsp>0.05)?ey0+eH*(1-hsp/Hw):null;
+  [[ex0,"front"],[ec+8,"back"]].forEach(function(z){
+    var x0=z[0];
+    s+='<rect x="'+x0+'" y="'+ey0+'" width="'+half+'" height="'+eH+'" fill="none" stroke="#14232B" stroke-width="1.5"/>';
+    /* 主鉄筋（縦） */
+    var mainPitch=z[1]==="front"?V.pitStemFront:V.pitStemBack;
+    var nv=Math.max(4,Math.min(16,Math.round(2000/mainPitch)+2));
+    for(var i=1;i<nv;i++){ var xx=x0+half*i/nv;
+      s+='<line x1="'+xx+'" y1="'+ey0+'" x2="'+xx+'" y2="'+(ey0+eH)+'" stroke="#14232B" stroke-width="1.15"/>'; }
+    /* 配力鉄筋（横） */
+    var nh=Math.max(4,Math.min(16,Math.round(Hw*1000/V.pitD)));
+    for(var j=1;j<nh;j++){ var yy=ey0+eH*j/nh;
+      s+='<line x1="'+x0+'" y1="'+yy+'" x2="'+(x0+half)+'" y2="'+yy+'" stroke="#14232B" stroke-width="1.15"/>'; }
+    /* 呼び径切替の折れ表示 */
+    if(splitY){
+      var bx=(z[1]==="front")?x0:x0+half;
+      var dir=(z[1]==="front")?-1:1;
+      s+='<path d="M'+bx+','+(splitY-16)+' l'+(dir*11)+',7 l'+(-dir*11)+',9 l'+(dir*11)+',7" fill="none" stroke="#14232B" stroke-width="1.2"/>';
+    }
+  });
+  s+=callout(ex0+half*0.15,ey0+34,ex0-14,ey0+34,"中央 "+esc(V.barStemFront)+"@"+F(V.pitStemFront,0),"end");
+  s+=callout(ec+8+half*0.85,ey0+34,ec+8+half+14,ey0+34,"中央 "+esc(V.barStemBack)+"@"+F(V.pitStemBack,0),"start");
+  if(splitY){
+    s+=callout(ex0+half*0.15,splitY+40,ex0-14,splitY+40,"固定 "+esc(V.barStemFrontFixed)+"@"+F(V.pitStemFrontFixed,0)+(V.stemFrontExtraOn?" + "+esc(V.barStemFrontExtra)+"@"+F(V.pitStemFrontExtra,0):""),"end");
+    s+=callout(ec+8+half*0.85,splitY+40,ec+8+half+14,splitY+40,"固定 "+esc(V.barStemBackFixed)+"@"+F(V.pitStemBackFixed,0)+(V.stemBackExtraOn?" + "+esc(V.barStemBackExtra)+"@"+F(V.pitStemBackExtra,0):""),"start");
+  }
+  s+='<text x="'+(ex0+half/2)+'" y="'+(ey0+eH+17)+'" text-anchor="middle" class="rb">配力 '+esc(V.barD)+'@'+F(V.pitD,0)+'</text>';
+  s+='<text x="'+(ec+8+half/2)+'" y="'+(ey0+eH+17)+'" text-anchor="middle" class="rb">配力 '+esc(V.barD)+'@'+F(V.pitD,0)+'</text>';
+  s+=dV(ey0,ey0+eH,EX-16,mmv(Hw),10);
+  s+='<text x="'+(EX+EW/2)+'" y="'+(ey0+eH+48)+'" text-anchor="middle" class="cap">縦壁配筋図</text>';
+
+  /* ================= 底版配筋図 ================= */
+  var FX=64,fy0=822,fH=226;
+  var fk=Math.min(390/Math.max(B,0.1),fH/1.6);
+  var fW=B*fk, fx0=FX+46;
+  s+='<rect x="'+fx0+'" y="'+fy0+'" width="'+fW+'" height="'+fH+'" fill="none" stroke="#14232B" stroke-width="1.5"/>';
+  s+='<line x1="'+fx0+'" y1="'+(fy0+fH/2)+'" x2="'+(fx0+fW)+'" y2="'+(fy0+fH/2)+'" stroke="#14232B" stroke-width="1" stroke-dasharray="14 4 3 4"/>';
+  var midF=fy0+fH/2;
+  var nfTop=Math.max(4,Math.min(24,Math.round(B*1000/V.pitHeelTop)));
+  for(var i3=1;i3<nfTop;i3++){var xf=fx0+fW*i3/nfTop;
+    s+='<line x1="'+xf+'" y1="'+fy0+'" x2="'+xf+'" y2="'+midF+'" stroke="#14232B" stroke-width="1.15"/>';}
+  var nfBottom=Math.max(4,Math.min(24,Math.round(B*1000/V.pitHeelBottom)));
+  for(var i3b=1;i3b<nfBottom;i3b++){var xfB=fx0+fW*i3b/nfBottom;
+    s+='<line x1="'+xfB+'" y1="'+midF+'" x2="'+xfB+'" y2="'+(fy0+fH)+'" stroke="#14232B" stroke-width="1.15"/>';}
+  var ndTop=Math.max(3,Math.min(14,Math.round(1600/V.pitHeelDistTop)));
+  for(var i4=1;i4<ndTop;i4++){var yf=fy0+(midF-fy0)*i4/ndTop;
+    s+='<line x1="'+fx0+'" y1="'+yf+'" x2="'+(fx0+fW)+'" y2="'+yf+'" stroke="#14232B" stroke-width="1.15"/>';}
+  var ndBottom=Math.max(3,Math.min(14,Math.round(1600/V.pitHeelDistBottom)));
+  for(var i4b=1;i4b<ndBottom;i4b++){var yfB=midF+(fy0+fH-midF)*i4b/ndBottom;
+    s+='<line x1="'+fx0+'" y1="'+yfB+'" x2="'+(fx0+fW)+'" y2="'+yfB+'" stroke="#14232B" stroke-width="1.15"/>'; }
+  s+='<line x1="'+(fx0-16)+'" y1="'+(fy0+fH*0.30)+'" x2="'+(fx0-16)+'" y2="'+(fy0+fH*0.14)+'" stroke="#14232B" stroke-width="1.1" marker-end="url(#ar)"/>'+
+     '<text x="'+(fx0-24)+'" y="'+(fy0+fH*0.26)+'" text-anchor="end" class="cap" style="font-size:15px">上面</text>';
+  s+='<line x1="'+(fx0-16)+'" y1="'+(fy0+fH*0.70)+'" x2="'+(fx0-16)+'" y2="'+(fy0+fH*0.86)+'" stroke="#14232B" stroke-width="1.1" marker-end="url(#ar)"/>'+
+     '<text x="'+(fx0-24)+'" y="'+(fy0+fH*0.80)+'" text-anchor="end" class="cap" style="font-size:15px">下面</text>';
+  s+=callout(fx0+fW*0.18,fy0+26,fx0+fW*0.18,fy0-12,
+    esc(V.barHeelTop)+"@"+F(V.pitHeelTop,0)+(V.heelTopExtraOn?" + 第2層 "+esc(V.barHeelTopExtra)+"@"+F(V.pitHeelTopExtra,0)+" / Δz="+F(V.heelTopExtraOffset,0)+"mm":""),"middle");
+  s+=callout(fx0+fW*0.66,fy0+fH-22,fx0+fW*0.66,fy0+fH+18,esc(V.barHeelBottom)+"@"+F(V.pitHeelBottom,0),"middle");
+  s+='<text x="'+(fx0+fW+8)+'" y="'+(fy0+fH*0.30)+'" class="rb">'+esc(V.barHeelDistTop)+'@'+F(V.pitHeelDistTop,0)+'</text>';
+  s+='<text x="'+(fx0+fW+8)+'" y="'+(fy0+fH*0.82)+'" class="rb">'+esc(V.barHeelDistBottom)+'@'+F(V.pitHeelDistBottom,0)+'</text>';
+  s+=dH(fx0,fx0+fW,fy0-40,mmv(B));
+  s+='<text x="'+(fx0+fW/2)+'" y="'+(fy0+fH+52)+'" text-anchor="middle" class="cap">底版配筋図</text>';
+
+  /* ================= 条件 ================= */
+  var qx=592,qy=760,L=[];
+  var push=function(t,ind){qy+=18;L.push('<text x="'+(qx+(ind||0))+'" y="'+qy+'" class="sm">'+esc(t)+'</text>');};
+  s+='<text x="'+qx+'" y="'+qy+'" class="cap" style="font-size:16px">条　件</text>';
+  var qaReq=(SL&&SL.qaReq)?SL.qaReq:V.qa;
+  push("１．地耐力　　　　　　"+F(qaReq,0)+" kN／m²以上");
+  push("２．背面土");
+  push("内部摩擦角　　　"+F(V.phi,0)+"°",26);
+  push("粘着力　　　　　0 kN／m²",26);
+  push("単位体積重量　　"+F(V.gammaS,0)+" kN／m³",26);
+  push("３．基礎地盤");
+  push("内部摩擦角　　　"+F(V.phiB,0)+"°",26);
+  push("粘着力　　　　　"+F(V.cb,0)+" kN／m²",26);
+  push("４．水抜穴は内径７５mm以上の塩ビ管");
+  push("その他これに類する耐水性の材料を",26);
+  push("用いたもので３m²以内ごとに１箇所",26);
+  push("設けること。また、水抜穴の背後に",26);
+  push("は吸出し防止材等を設置すること。",26);
+  push("５．鉄筋の許容引張応力度");
+  push(F(steelAllowTensionLong(),0)+" N／mm²以上",150);
+  push("６．コンクリートの設計基準強度");
+  push(F(V.fc,0)+" N／mm²以上",150);
+  push("７．積載荷重　　　　　"+F(V.q,0)+" kN／m²");
+  qy+=12;
+  push("※縦壁の透水層として透水マット使用可。");
+  push("※第２章第１節「１　標準構造図の使用");
+  push("に当たっての注意事項」を確認のこと。",20);
+  s+=L.join("");
+  if(me&&!me.ok)
+    s+='<text x="'+qx+'" y="'+(qy+28)+'" class="sm" style="fill:#9E3A28">※本図の配筋は断面の検討で NG があります</text>';
+  return s+'</svg>';
+}
+
+
+function figCheck(r){
+  if(!r) return '<svg class="sect" viewBox="0 0 760 470"></svg>';
+  var VW=760,VH=470,LM=210,g=r.g,B=r.B;
+  var xEnd=Math.max(r.wx+0.4,B+1.4);
+  var yMax=Math.max(r.yTop,r.wy)+0.4;
+  var minX=-0.7,maxX=xEnd,minY=-0.75,maxY=yMax;
+  var k=Math.min((VW-LM-60)/(maxX-minX),VH/(maxY-minY));
+  var ox=48,oy=(VH-(maxY-minY)*k)/2;
+  var X=function(x){return ox+(x-minX)*k;},Y=function(y){return VH-oy-(y-minY)*k;};
+  var P=function(p){return p.map(function(q,i){return (i?"L":"M")+X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1);}).join(" ")+" Z";};
+
+  var s='<svg class="sect" viewBox="0 0 '+VW+' '+VH+'" role="img" aria-label="照査図"><defs>'+
+   '<marker id="a2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">'+
+   '<path d="M0,0 L9,4.5 L0,9 z" fill="#9E3A28"/></marker></defs>'+
+   '<style>.t{font-family:'+"'SFMono-Regular',Consolas,Menlo,monospace"+';font-size:10.5px}'+
+   '.n{font-family:'+"'Hiragino Sans','Yu Gothic',sans-serif"+';font-size:11.5px}</style>';
+  /* 躯体（輪郭のみ） */
+  s+='<path d="'+P(basePolygon(g))+'" fill="#F0F2F3" stroke="#B4BDC2" stroke-width="1.3"/>';
+  s+='<path d="'+P([[r.b1,r.tf],[r.b1+V.t2,r.tf],[r.b1+V.t1,r.yTop],[r.b1,r.yTop]])+'" fill="#F0F2F3" stroke="#B4BDC2" stroke-width="1.3"/>';
+  /* 地表面 */
+  var gl=[[r.b1+V.t1,r.yTop]];
+  gVerts(r.b1+V.t1,xEnd,g).forEach(function(p){gl.push(p);});
+  gl.push([xEnd,gY(xEnd,g)]);
+  s+='<polyline points="'+gl.map(function(p){return X(p[0])+","+Y(p[1]);}).join(" ")+'" fill="none" stroke="#8C7F60" stroke-width="1.8"/>';
+  /* 仮想背面 */
+  s+='<line x1="'+X(B)+'" y1="'+Y(0)+'" x2="'+X(B)+'" y2="'+Y(r.yS)+'" stroke="#1D4E6B" stroke-width="1.6" stroke-dasharray="6 4"/>';
+  /* くさび */
+  var wp=[[B,0],[r.wx,r.wy]];
+  gVerts(B,r.wx,g).reverse().forEach(function(p){wp.push(p);});
+  wp.push([B,r.yS]);
+  s+='<path d="'+P(wp)+'" fill="#9E3A28" opacity=".08" stroke="#9E3A28" stroke-width="1.4"/>';
+  s+='<text x="'+((X(B)+X(r.wx))/2)+'" y="'+((Y(0)+Y(r.wy))/2)+'" class="t" fill="#9E3A28">ω='+F(r.omega,1)+'°</text>';
+  /* 土圧分布 */
+  var pmax=0;r.slices.forEach(function(sl){var p=sl.dP/Math.max(sl.t,1e-6);if(p>pmax)pmax=p;});
+  if(pmax>0){
+    var scale=64/pmax,path="M"+X(B)+","+Y(0);
+    r.slices.slice().reverse().forEach(function(sl){
+      path+=" L"+(X(B)+sl.dP/Math.max(sl.t,1e-6)*scale)+","+Y(sl.y);
+    });
+    path+=" L"+X(B)+","+Y(r.yS)+" Z";
+    s+='<path d="'+path+'" fill="#9E3A28" opacity=".2" stroke="#9E3A28" stroke-width="1.1"/>';
+  }
+  /* 合力ベクトル */
+  var tot=Math.hypot(r.Ph,r.Pv)||1,L=76;
+  var ax=X(B),ay=Y(r.hP),ux=-r.Ph/tot,uy=r.Pv/tot;
+  s+='<line x1="'+(ax-ux*L)+'" y1="'+(ay-uy*L)+'" x2="'+ax+'" y2="'+ay+'" stroke="#9E3A28" stroke-width="2.4" marker-end="url(#a2)"/>';
+  /* 底版 */
+  s+='<line x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(B)+'" y2="'+Y(0)+'" stroke="#14232B" stroke-width="2.2"/>';
+  if(isFinite(r.eLim))
+    s+='<line x1="'+X(B/2-r.eLim)+'" y1="'+(Y(0)+7)+'" x2="'+X(B/2+r.eLim)+'" y2="'+(Y(0)+7)+'" stroke="#2C6E5B" stroke-width="5" opacity=".35"/>';
+  s+='<path d="M'+X(r.d)+','+(Y(0)+2)+' l-6,11 l12,0 z" fill="'+(r.ok.over?"#2C6E5B":"#9E3A28")+'"/>';
+  /* 地盤反力 */
+  var baseY=Y(0)+24,d2="";
+  if(isFinite(r.qmax)&&r.qmax>0){
+    var rS=52/r.qmax;
+    if(r.tri){
+      var ww=Math.min(3*Math.min(r.d,B-r.d),B);
+      if(r.heelSide) d2="M"+X(B)+","+baseY+" L"+X(B-ww)+","+baseY+" L"+X(B)+","+(baseY+r.qmax*rS)+" Z";
+      else d2="M"+X(0)+","+baseY+" L"+X(ww)+","+baseY+" L"+X(0)+","+(baseY+r.qmax*rS)+" Z";
+    } else {
+      var qL=r.heelSide?r.qmin:r.qmax, qR=r.heelSide?r.qmax:r.qmin;
+      d2="M"+X(0)+","+baseY+" L"+X(B)+","+baseY+" L"+X(B)+","+(baseY+qR*rS)+" L"+X(0)+","+(baseY+qL*rS)+" Z";
+    }
+    s+='<path d="'+d2+'" fill="#1D4E6B" opacity=".16" stroke="#1D4E6B" stroke-width="1.1"/>';
+  }
+  /* 右欄 */
+  var lx=VW-LM+12,items=[
+    {y:ay-uy*L,px:ax-ux*L,py:ay-uy*L,t:"主働土圧 P="+F(r.P,1)+" kN/m",c:"#9E3A28"},
+    {y:Y(r.hP),px:X(B)+30,py:Y(r.hP),t:"作用高さ "+F(r.hP,3)+" m",c:"#9E3A28"},
+    {y:(Y(0)+Y(r.wy))/2,px:(X(B)+X(r.wx))/2,py:(Y(0)+Y(r.wy))/2+14,t:"すべり面（試行くさび）",c:"#9E3A28"},
+    {y:Y(r.yS/2),px:X(B),py:Y(r.yS/2),t:"仮想背面 δ="+F(r.delta,1)+"°",c:"#1D4E6B"},
+    {y:Y(0)+13,px:X(r.d),py:Y(0)+13,t:"合力位置 d="+F(r.d,3)+" m",c:(r.ok.over?"#2C6E5B":"#9E3A28")},
+    {y:baseY+28,px:X(B*0.35),py:baseY+24,t:"地盤反力度 q",c:"#1D4E6B"}
+  ];
+  layout(items,20,VH-14,23).forEach(function(it){
+    s+='<path d="M'+it.px+','+it.py+' L'+(lx-14)+','+it.ly+' L'+(lx-4)+','+it.ly+'" fill="none" stroke="#8A949A" stroke-width=".9"/>'+
+       '<text x="'+lx+'" y="'+(it.ly+4)+'" class="n" fill="'+it.c+'">'+it.t+'</text>';
+  });
+  return s+'</svg>';
+}
+
+/* ============================================================
+   入力
+   ============================================================ */
+function num(k,l,h,u,st){return '<label class="fld"><span class="fl">'+esc(l)+(h?'<em>'+esc(h)+'</em>':'')+
+  '</span><span class="fi"><input type="number" data-k="'+k+'" step="'+st+'" value="'+V[k]+'"><b>'+esc(u)+'</b></span></label>';}
+function bsel(k,l){
+  var o="";
+  Object.keys(BARS).forEach(function(b){o+='<option value="'+b+'"'+(V[k]===b?" selected":"")+'>'+b+'</option>';});
+  return '<label class="fld"><span class="fl">'+esc(l)+'</span><span class="fi">'+
+    '<select data-s="'+k+'">'+o+'</select></span></label>';
+}
+function chk(k,l){return '<label class="chk"><input type="checkbox" data-k="'+k+'"'+(V[k]?" checked":"")+'><span>'+esc(l)+'</span></label>';}
+
+function buildLeft(r){
+  var h="";
+  h+='<div class="card"><h2 class="solo">入力条件の保存・読込</h2>'+
+     '<div class="savebar">'+
+     '<button class="btn" type="button" id="saveInputs">入力条件を保存（JSON）</button>'+
+     '<button class="btn gh" type="button" id="loadInputs">保存データを読み込む</button>'+
+     '<input type="file" id="loadInputFile" accept=".json,application/json" style="display:none">'+
+     '</div><p class="savehint">寸法・土質・荷重・地盤条件・配筋・各種設定をJSONファイルに保存します。読み込むと現在の入力条件を置き換えます。</p>'+
+     '<div class="saveStatus" id="inputDataStatus" aria-live="polite"></div></div>';
+  h+='<div class="card"><h2 class="solo">擁壁の型式</h2>';
+  h+='<div class="seg"><button data-t="L" aria-pressed="'+(V.type==="L")+'">Ｌ型（つま先長を設定）</button>'+
+     '<button data-t="gyakuL" aria-pressed="'+(V.type==="gyakuL")+'">逆Ｌ型</button></div></div>';
+
+  h+='<div class="card"><h2>断面寸法</h2><p class="d">高さ H は令第1条第4項の地上高です。根入れと底版は含みません。</p>';
+  h+=num("H","擁壁の高さ H","前面地盤面〜天端（地上高）","m",0.05);
+  h+=num("Df","根入れ深さ","前面地盤面〜底版下面","m",0.05);
+  h+=num("tf","底版・壁際厚さ","縦壁直下の厚さ","m",0.05);
+  h+=num("tfEdge","底版・端部厚さ","つま先端／かかと端。tfとの間を直線テーパー","m",0.05);
+  h+=num("t1","たて壁 天端厚","t1","m",0.05);
+  h+=num("t2","たて壁 下端厚","t2","m",0.05);
+  if(V.type==="L") h+=num("b1","つま先版長","b1","m",0.05);
+  h+=num("b3","かかと版長","b3","m",0.05);
+  h+=num("gammaC","鉄筋コンクリート単位体積重量","γc","kN/m³",0.5);
+  h+='<p class="derived" id="dvA"></p></div>';
+
+  h+='<div class="card"><h2>背面地盤の形状</h2><p class="d">手描きの断面のように途中で立ち上がる地盤も入力できます。</p>';
+  h+='<div class="seg"><button data-b="flat" aria-pressed="'+(V.backMode==="flat")+'">水平</button>'+
+     '<button data-b="slope" aria-pressed="'+(V.backMode==="slope")+'">一様勾配</button>'+
+     '<button data-b="broken" aria-pressed="'+(V.backMode==="broken")+'">小段＋のり面</button></div>';
+  if(V.backMode==="broken"){
+    h+=num("L1","小段の幅","たて壁背面〜のり尻の水平距離","m",0.1);
+    h+=num("beta","のり面勾配 β","水平面からの角度","度",1);
+    h+=num("dH","のり面の高さ","のり尻〜のり肩の高低差","m",0.1);
+  } else if(V.backMode==="slope"){
+    h+=num("beta","地表面の傾斜角 β","","度",1);
+  }
+  h+='<p class="derived" id="dvB"></p></div>';
+
+  h+='<div class="card"><h2>背面土・載荷重</h2>';
+  h+='<label class="fld" style="align-items:flex-start"><span class="fl">土質区分<em>八市型 表－２・表－３</em></span><select data-soil="1">';
+  for(var i=1;i<=3;i++) h+='<option value="'+i+'"'+(V.soil===i?" selected":"")+'>'+SOILS[i].n+'</option>';
+  h+='</select></label>';
+  h+=num("phi","内部摩擦角 φ","","度",1);
+  h+=num("gammaS","単位体積重量 γ","","kN/m³",0.5);
+  h+=num("q","載荷重 q","八市型は 10 kN/m²","kN/m²",1);
+  h+=chk("deltaAuto","壁面摩擦角δを自動（表－７(a)）");
+  if(!V.deltaAuto) h+=num("delta","壁面摩擦角 δ","全ケース共通","度",1);
+  h+=chk("fence","フェンス荷重を見込む");
+  if(V.fence){ h+=num("Pf","フェンス水平荷重 Pf","八市型は 1 kN/m","kN/m",0.1);
+               h+=num("hf","作用位置（天端から）","八市型は 1.1 m","m",0.1); }
+  h+='<p class="derived" id="dvC"></p></div>';
+
+  h+='<div class="card"><h2>載荷重の載荷範囲</h2><p class="d">「距離を指定」では、縦壁背面天端を基準点（0m）として、載荷の始点・終点を水平距離で指定します。始点より手前と終点より奥には載荷しません。</p>';
+  h+='<div class="seg"><button data-qm="all" aria-pressed="'+(V.qMode==="all")+'">全面</button>'+
+     '<button data-qm="crest" aria-pressed="'+(V.qMode==="crest")+'">のり面上端まで</button>'+
+     '<button data-qm="custom" aria-pressed="'+(V.qMode==="custom")+'">始点・終点を指定</button></div>';
+  if(V.qMode==="custom"){
+    h+=num("qStart","載荷開始距離","縦壁背面天端から載荷を開始する位置","m",0.1);
+    h+=num("qEnd","載荷終了距離","縦壁背面天端から載荷を終了する位置（開始距離より大きく）","m",0.1);
+  }
+  h+='<p class="derived" id="dvQ"></p></div>';
+
+  h+='<div class="card"><h2>土圧作用位置（8市固定仕様）</h2>'+
+     '<p class="d">選択はありません。背面土自重による土圧 PA は分布高さの H/3、背面積載荷重による土圧 ΔPA は H/2 として合成します。</p>'+
+     '<p class="derived">hP ＝ { PA × (H/3) ＋ ΔPA × (H/2) } ／ (PA ＋ ΔPA)</p></div>';
+
+  h+='<div class="card"><h2>水圧の取扱い</h2>';
+  h+=chk("noWater","水抜穴等の排水処理を規定どおり行い、地下水位の上昇を想定しない");
+  h+='<p class="derived">基準集 第1章第4節 (4) の但書によるとき、水圧を考慮しません。'+
+     'チェックを外した場合は本ツールの適用外です（静水圧の検討が別途必要）。</p></div>';
+
+  h+='<div class="card"><h2>基礎地盤</h2>';
+  h+='<label class="fld" style="align-items:flex-start"><span class="fl">支持地盤の土質<em>表－１ 摩擦係数</em></span><select data-bsoil="1">';
+  for(var j=1;j<=3;j++) h+='<option value="'+j+'"'+(V.baseSoil===j?" selected":"")+'>'+SOILS[j].n+'</option>';
+  h+='</select></label>';
+  h+=num("mu","底面摩擦係数 μ","","—",0.05);
+  h+=num("cb","底面の付着力 c","八市型は 0","kN/m²",1);
+  h+=num("qa","許容支持力度 qa","","kN/m²",5);
+  h+=chk("frontSoil","つま先版上の土を自重に見込む");
+  h+=chk("key","突起を設ける");
+  if(V.key){
+    h+=num("keyH","突起の高さ","底版幅の10〜15%","m",0.05);
+    h+=chk("hardGround","硬質地盤（堅固な地盤・岩盤）である");
+  }
+  h+='<p class="derived" id="dvE">前面の受働土圧は考慮しません（基準集 第1章第4節 ３）。</p></div>';
+
+  /* --- 底面の摩擦係数（内25） --- */
+  h+='<div class="card"><h2>底面の摩擦係数</h2><p class="d">原則、土質試験の実施の有無に基づき、決定して下さい。</p>';
+  h+='<div class="seg"><button data-mm="tanphi" aria-pressed="'+(V.muMode==="tanphi")+'">試験確認 tanφ</button>'+
+     '<button data-mm="notest" aria-pressed="'+(V.muMode==="notest")+'">試験なし 0.3</button>'+
+     '<button data-mm="table" aria-pressed="'+(V.muMode==="table")+'">表－１</button></div>';
+  if(V.muMode==="tanphi") h+=num("phiB","基礎地盤の内部摩擦角 φB","","度",1);
+  h+='<p class="derived" id="dvF"></p></div>';
+
+  /* --- 標準構造図との照合（内24） --- */
+  h+='<div class="card"><h2>標準構造図との照合</h2><p class="d">内24 の表から、その高さの標準構造図が前提とする条件を引きます。</p>';
+  h+=chk("siteTest","現地試験等を実施している");
+  h+='<p class="derived" id="dvG"></p></div>';
+
+  /* --- 八市基準集 p.21 標準図プリセット --- */
+  h+='<div class="card"><h2>八市基準集 p.21・標準図プリセット</h2>'+
+     '<p class="d">2026年4月版「L-N-3.5／L型擁壁・高さ3.5m・粘性土」の寸法・土質・配筋条件を入力します。</p>'+
+     '<button type="button" class="btn gh" data-preset="hachishi-p21">p.21 の L-N-3.5 条件を読み込む</button>'+
+     '</div>';
+
+  /* --- 部材設計（内25(7)(8)・内26） --- */
+  h+='<div class="card"><h2>部材設計</h2><p class="d">断面算定時の土圧作用面は縦壁背面、壁面摩擦角は表－７(b)によります。</p>';
+  h+=chk("memberOn","部材の断面検討を行う");
+  if(V.memberOn){
+    h+='<div class="info"><b>地震時の部材照査：</b>A・B両ケースをそれぞれ独立計算し、同じ部材・同じ照査位置で曲げ・せん断・付着等を含む断面照査利用率が大きい側を採用します。安定計算でΣHにより選定した代表ケースを、部材照査に一律適用することはしません。支配ケースとA/B双方の断面力・利用率を計算書に表示します。常時は単一ケースです。</div>';
+    h+=num("fc","コンクリート設計基準強度 Fc","改正版は21","N/mm2",1);
+    h+=num("fsY","鉄筋の規格降伏点 Fs","SD295 は295。長期σsaは計算例1-6に合わせ195 N/mm²","N/mm2",5);
+    h+='<p class="derived">鉄筋の長期許容引張応力度：SD295は八市基準集の計算例1-6に合わせ195 N/mm²、その他の規格は表－5のFs/1.5。短期はFs。</p>';
+    h+='<div style="margin:8px 0"><div class="seg">'+
+       '<button data-dr="mat" aria-pressed="'+(V.drain==="mat")+'">透水マット δ=φ/2</button>'+
+       '<button data-dr="crush" aria-pressed="'+(V.drain==="crush")+'">砕石 δ=2φ/3</button></div></div>';
+    h+='<p style="font-size:11.5px;color:var(--ink2);margin:10px 0 2px;font-weight:600">縦壁・中央部（H/2）主筋</p>';
+    h+=bsel("barStemFront","中央部・前面主筋")+num("pitStemFront","ピッチ","中央部・前面側","mm",5);
+    h+=bsel("barStemBack","中央部・背面主筋")+num("pitStemBack","ピッチ","中央部・背面側","mm",5);
+    h+='<p style="font-size:11.5px;color:var(--ink2);margin:10px 0 2px;font-weight:600">縦壁・固定部（壁根元）第1層主筋</p>';
+    h+=bsel("barStemFrontFixed","固定部・前面第1層")+num("pitStemFrontFixed","ピッチ","固定部・前面側","mm",5);
+    h+=bsel("barStemBackFixed","固定部・背面第1層")+num("pitStemBackFixed","ピッチ","固定部・背面側","mm",5)+num("covW","かぶり","土に接する部分は60以上","mm",5);
+    h+='<p style="font-size:11.5px;color:var(--ink2);margin:10px 0 2px;font-weight:600">固定部配筋の適用範囲・第2層筋</p>';
+    h+=num("hSplit","固定部配筋の適用高さ","底版上面から。中央部H/2を上限として自動切替","m",0.1);
+    h+=chk("stemFrontExtraOn","前面・固定部に第2層筋を加算する");
+    if(V.stemFrontExtraOn) h+=bsel("barStemFrontExtra","前面・固定部第2層")+num("pitStemFrontExtra","ピッチ","固定部第2層","mm",5)+num("stemFrontExtraOffset","第1層との中心間距離","前面側の鉄筋中心間距離","mm",5);
+    h+=chk("stemBackExtraOn","背面・固定部に第2層筋を加算する");
+    if(V.stemBackExtraOn) h+=bsel("barStemBackExtra","背面・固定部第2層")+num("pitStemBackExtra","ピッチ","固定部第2層","mm",5)+num("stemBackExtraOffset","第1層との中心間距離","背面側の鉄筋中心間距離","mm",5);
+    h+='<p class="derived">中央部は中央部主筋、壁根元の固定部は固定部第1層主筋（必要に応じ第2層を加算）で別々に照査します。固定部配筋の適用高さは縦壁高さの1/2を上限とし、中央部断面に固定部の追加筋を加算しません。実際の鉄筋定着・カットオフ長・継手位置は配筋詳細で別途確認してください。</p>';
+    h+='<p style="font-size:11.5px;color:var(--ink2);margin:10px 0 2px;font-weight:600">底版・かかと版主筋（上面／下面）</p>';
+    h+=bsel("barHeelTop","上面主筋・第1層")+num("pitHeelTop","ピッチ","上面・引張側に応じて照査","mm",5);
+    h+=chk("heelTopExtraOn","かかと版上面に追加主筋（範囲指定）を加算する");
+    if(V.heelTopExtraOn){
+      h+=bsel("barHeelTopExtra","上面追加主筋")+
+         num("pitHeelTopExtra","ピッチ","追加主筋の鉄筋間隔","mm",5)+
+         num("heelTopExtraStart","追加筋の開始位置","縦壁前面を0mとして、かかと方向を正","m",0.05)+
+         num("heelTopExtraEnd","追加筋の終端位置","縦壁前面を0mとして、P33は2.500m。終端位置より先の断面には加算しません","m",0.05)+
+         num("heelTopExtraOffset","第1層との鉛直中心間距離","同じ高さに配置する場合は0mm。別の高さの層なら実際の中心間距離を入力","mm",5);
+      h+='<p class="derived">追加筋は入力した開始～終端の範囲内で、上面引張となる断面だけに加算します。終端位置そのものでは加算せず、終端での応力伝達・定着長は配筋詳細で別途確認してください。P33の2,500mmは縦壁前面からの範囲寸法として入力します。P33図面に鉛直中心間距離の明示がないため、同じ高さなら0mm、別層なら実際の寸法を入力してください。</p>';
+    }
+    h+=bsel("barHeelBottom","下面主筋")+num("pitHeelBottom","ピッチ","下面・引張側に応じて照査","mm",5);
+    if(V.type==="L"){
+      h+='<p style="font-size:11.5px;color:var(--ink2);margin:10px 0 2px;font-weight:600">底版・つま先版主筋（上面／下面）</p>';
+      h+=bsel("barToeTop","上面主筋")+num("pitToeTop","ピッチ","上面","mm",5);
+      h+=bsel("barToeBottom","下面主筋")+num("pitToeBottom","ピッチ","下面","mm",5);
+    }
+    h+=num("covF","かぶり","底版の主筋。土に接する部分は60以上","mm",5);
+    h+='<p style="font-size:11.5px;color:var(--ink2);margin:10px 0 2px;font-weight:600">配力筋（底版上面／下面）</p>';
+    h+=bsel("barHeelDistTop","かかと上面配力筋")+num("pitHeelDistTop","ピッチ","上面の主筋断面積の1/6以上","mm",5);
+    h+=bsel("barHeelDistBottom","かかと下面配力筋")+num("pitHeelDistBottom","ピッチ","下面の主筋断面積の1/6以上","mm",5);
+    if(V.type==="L"){
+      h+=bsel("barToeDistTop","つま先上面配力筋")+num("pitToeDistTop","ピッチ","上面の主筋断面積の1/6以上","mm",5);
+      h+=bsel("barToeDistBottom","つま先下面配力筋")+num("pitToeDistBottom","ピッチ","下面の主筋断面積の1/6以上","mm",5);
+    }
+    h+='<p style="font-size:11.5px;color:var(--ink2);margin:10px 0 2px;font-weight:600">縦壁配力筋・ハンチ</p>';
+    h+=bsel("barD","縦壁配力鉄筋")+num("pitD","ピッチ","主筋断面積の1/6以上","mm",5);
+    h+=bsel("barH","ハンチ鉄筋")+num("pitH","ピッチ","ハンチ内に配置。斜め筋として別途定着・耐力を確認","mm",5)+num("hanch","ハンチ寸法","縦壁元端厚以上。断面・重量・土との境界に反映","m",0.05);
+    h+='<p style="font-size:11.5px;color:var(--ink2);margin:8px 0 2px;font-weight:600">ハンチ筋の定着（直線定着長）</p>';
+    h+=num("hanchAnchorStem","壁側の定着長","鉄筋端部から壁内への定着長。図面・配筋詳細で確認","m",0.01)+
+       num("hanchAnchorSlab","底版側の定着長","鉄筋端部から底版内への定着長。図面・配筋詳細で確認","m",0.01);
+    h+='<p style="font-size:11.5px;color:var(--ink2);margin:8px 0 2px;font-weight:600">ハンチ筋の設計引張力（接合部照査から入力）</p>'+
+       num("hanchDemandLong","長期の設計引張力","ストラット＆タイ等で別途算定した値。未算定は0のまま","kN/m",0.1)+
+       num("hanchDemandShort","短期の設計引張力","地震時の接合部照査等で別途算定した値。未算定は0のまま","kN/m",0.1);
+    h+='<p class="derived">ハンチ筋は主筋へ単純加算せず、独立した引張耐力（長期As×σsa。SD295は195N/mm²、その他はFs/1.5。短期As×Fs）と両端40d定着を照査します。接合部のストラット＆タイ等で別途算定して入力してください。未入力はOKにせず「未入力」と表示します。</p>';
+    h+='<p style="font-size:11.5px;color:var(--ink2);margin:10px 0 2px;font-weight:600">図面</p>';
+    h+=num("drainT","透水層の厚さ","","m",0.05)+num("drainTop","透水層の天端下がり","","m",0.05)+
+       num("stopT","止水コンクリート厚","","m",0.01)+num("dwgScale","縮尺 1/","標準構造図は1/30〜1/50","",5);
+  }
+  h+='<p class="derived" id="dvH"></p></div>';
+
+  document.getElementById("left").innerHTML=h;
+}
+
+/* 八市基準集 2026年4月版 p.21「L-N-3.5」標準図条件。寸法・条件値は図面記載値。
+   底版の代表主筋・配力筋の面別割当は図面の上面／下面表示に基づくモデル入力であり、
+   図中の全方向・補助筋を単一断面の曲げ主筋へ重複加算しない。 */
+function applyHachishiP21Preset(){
+  Object.assign(V,{
+    type:"L",H:3.5,Df:0.6,tf:0.4,tfEdge:0.25,t1:0.25,t2:0.4,b1:0,b3:2.9,gammaC:24,
+    backMode:"flat",L1:1.5,beta:0,dH:0,
+    soil:3,phi:25,gammaS:16,q:10,deltaAuto:true,delta:0,
+    baseSoil:3,muMode:"tanphi",phiB:20,mu:Math.tan(rad(20)),cb:30,qa:150,
+    frontSoil:false,key:false,siteTest:true,fc:21,fsY:295,drain:"crush",
+    barStemFront:"D13",pitStemFront:250,covW:60,
+    barStemBack:"D16",pitStemBack:250,
+    barStemFrontFixed:"D13",pitStemFrontFixed:250,
+    barStemBackFixed:"D16",pitStemBackFixed:250,
+    stemFrontExtraOn:false,barStemFrontExtra:"D16",pitStemFrontExtra:250,stemFrontExtraOffset:40,
+    stemBackExtraOn:true,barStemBackExtra:"D16",pitStemBackExtra:250,stemBackExtraOffset:40,hSplit:2.25,
+    barHeelTop:"D22",pitHeelTop:250,barHeelBottom:"D16",pitHeelBottom:250,
+    barToeTop:"D16",pitToeTop:250,barToeBottom:"D16",pitToeBottom:250,
+    barHeelDistTop:"D16",pitHeelDistTop:300,barHeelDistBottom:"D13",pitHeelDistBottom:300,
+    barToeDistTop:"D13",pitToeDistTop:300,barToeDistBottom:"D13",pitToeDistBottom:300,
+    barD:"D13",pitD:300,barH:"D13",pitH:250,hanch:0.4,covF:60,
+    hanchAnchorStem:0,hanchAnchorSlab:0,hanchDemandLong:0,hanchDemandShort:0,
+    drainT:0.3,stopT:0.05,drainTop:0.3,noWater:true,
+    qMode:"all",qStart:0,qEnd:3,memberCaseMode:"hachishi",nSlice:36,
+    fence:false,Pf:1,hf:1.1,fenceCase:"static",
+    rpTitle:"八市基準集 p.21 L-N-3.5 標準図照合",rpSite:"L-N-3.5",rpNo:"p.21"
+  });
+  cs=2;
+  render(true);
+}
+
+/* ============================================================
+   出力
+   ============================================================ */
+function vd(l,ok,m,req,note,src){
+  return '<div class="vd '+(ok?"ok":"ng")+'"><div class="vdh"><span class="vdt">'+esc(l)+
+    '</span><span class="vdb">'+(ok?"OK":"NG")+'</span></div><div class="vdm">'+esc(m)+
+    '</div><div class="vdr">'+esc(req)+'</div><div class="vdn">'+esc(note)+
+    (src?'<br><span style="color:var(--indigo)">根拠：'+esc(src)+'</span>':'')+'</div></div>';
+}
+function summary(){
+  var t="Ｌ型擁壁 構造計算（試行くさび法）\n";
+  var g=geom();
+  t+="型式："+(V.type==="L"?(V.b1>0.01?"Ｌ型（つま先あり）":"Ｌ型（つま先なし）"):"逆Ｌ型（つま先なし）")+"\n";
+  t+="擁壁の高さ H="+F(V.H,2)+" m（地上高）　根入れ "+F(V.Df,2)+" m　底版幅 B="+F(g.B,2)+" m\n";
+  t+="底版厚：壁際 tf="+F(V.tf,3)+" m　端部 tfEdge="+F(V.tfEdge,3)+" m（直線テーパー）\n";
+  t+="背面地盤："+({flat:"水平",slope:"一様勾配 β="+F(V.beta,0)+"°",
+    broken:"小段 "+F(V.L1,2)+" m ＋ のり面 β="+F(V.beta,0)+"° 高さ "+F(V.dH,2)+" m"}[V.backMode])+"\n";
+  t+="背面土："+SOILS[V.soil].n+"　φ="+F(V.phi,0)+"°　γ="+F(V.gammaS,1)+" kN/m³　q="+F(V.q,0)+" kN/m²\n";
+  t+="載荷範囲："+(V.qMode==="all"?"背面全面":(V.qMode==="crest"?"縦壁背面からのり面上端まで":"縦壁背面から "+F(V.qStart,2)+"～"+F(V.qEnd,2)+" m"))+"\n";
+  t+="基礎地盤："+SOILS[V.baseSoil].n+"　μ="+F(V.mu,2)+"　c="+F(V.cb,0)+"　qa="+F(V.qa,0)+" kN/m²\n";
+  t+="部材A/B方式：八市公開計算例に合わせ、A/B両ケースを各部材・各照査位置で照査し、不利側を採用。安定計算のΣH選定とは分離。\n\n";
+  CASES.forEach(function(C,i){
+    var x=calc(i); if(!x){t+="【"+C.n+"】計算不可\n";return;}
+    t+="【"+C.n+"】"+(C.kh>0?" kh="+C.kh:"")+"\n";
+    t+="  主働土圧 P="+F(x.P)+" kN/m（すべり面 ω="+F(x.omega,1)+"°、δ="+F(x.delta,1)+"°、作用高さ "+F(x.hP,3)+" m）\n";
+    t+="  ΣV="+F(x.SV)+" kN/m　ΣH="+F(x.SH)+" kN/m　Mr="+F(x.Mr,1)+"　Mo="+F(x.Mo,1)+" kN·m/m\n";
+    t+="  転倒：Fs="+F(x.FsOt)+" ≧ "+F(C.fs,1)+" … "+(x.ok.over?"OK":"NG")+"\n";
+    t+="  合力の作用位置（参考）：e="+F(x.e,3)+" m"+(C.eDiv!==null?("（目安 ±"+F(x.eLim,3)+" m＝B/"+C.eDiv+"）"):"（基準集に規定なし）")+"\n";
+    t+="  滑動：Fs="+(isFinite(x.FsSl)?F(x.FsSl):"∞")+" ≧ "+F(C.fs,1)+" … "+(x.ok.slide?"OK":"NG")+"\n";
+    t+="  支持力：q_max="+(x.outside?"算定不能":F(x.qmax,1))+" ≦ "+F(x.qaUse,1)+" kN/m² … "+(x.ok.bear?"OK":"NG")+"\n";
+    if(C.kh>0&&x.loadChoice) t+="  荷重ケース選定：ΣH_A="+F(x.loadChoice.SH_A,2)+"、ΣH_B="+F(x.loadChoice.SH_B,2)+" kN/m → ケース"+x.selectedCombo+"\n";
+  });
+  t+="\n\n【部材照査】入力した断面・材料・配筋条件に基づき、縦壁（固定部・中央部等）、かかと版（固定部・中央部等）、つま先版の曲げ・せん断・コンクリート圧縮・鉄筋引張・必要鉄筋量・付着を照査します。地震時はA/B両ケースを各照査位置で独立計算し、位置ごとに利用率の大きいケースを採用します。\n";
+  if(V.heelTopExtraOn) t+="かかと版上面追加筋："+V.barHeelTopExtra+"@"+F(V.pitHeelTopExtra,0)+"、縦壁前面基準 x="+F(V.heelTopExtraStart,3)+"～"+F(V.heelTopExtraEnd,3)+"m の範囲内かつ上面引張断面のみ加算（終端位置そのものは不算入）。\n";
+  t+="※主筋の定着長・カットオフ・継手・施工用配筋詳細、斜面全体の安定、圧密沈下・地盤改良等は別途確認してください。ハンチ筋の設計引張力は別途算定して入力が必要です。前面の受働土圧・水位・背面土の粘着力は本計算では考慮していません。";
+  return t;
+}
+
+/* ============================================================
+   構造計算書
+   基準集 第2章第2節の構造計算例に倣い、項目ごとに
+   「式 → 数値の代入 → 結果と判定」の3行で示す
+   ============================================================ */
+function mwyOf(x){return x.bodies.reduce(function(s,b){return s+b.W*b.cy;},0);}
+function eq(name,formula,subst,value,judge){
+  var j="";
+  if(judge==="ok") j='<span class="j o">O K</span>';
+  else if(judge==="ng") j='<span class="j x">N G</span>';
+  else if(judge==="ref") j='<span class="j r">参 考</span>';
+  return '<div class="eq"><div class="f">'+esc(name)+(formula?'　'+esc(formula):'')+'</div>'+
+    (subst?'<div class="s">＝ '+esc(subst)+'</div>':'')+
+    '<div class="v">＝ '+esc(value)+j+'</div></div>';
+}
+function cite(t){return '<p class="cite">根拠：'+esc(t)+'</p>';}
+
+function report(){
+  var g=geom(), r0=calcOne(0,"A");
+  if(!r0) return '<div class="rp"><p>入力値では断面が成立していません。</p></div>';
+  var all=V.rpAll, on=function(k){return all||V[k];};
+  var h='<div class="rp">';
+
+  /* 表紙 */
+  h+='<div class="cov"><div class="ttl">Ｌ型擁壁　構造計算書</div><dl>';
+  if(V.rpTitle) h+='<dt>工事名</dt><dd>'+esc(V.rpTitle)+'</dd>';
+  if(V.rpSite)  h+='<dt>施工場所</dt><dd>'+esc(V.rpSite)+'</dd>';
+  if(V.rpNo)    h+='<dt>整理番号</dt><dd>'+esc(V.rpNo)+'</dd>';
+  h+='<dt>擁壁型式</dt><dd>'+(V.type==="L"?(V.b1>0.01?"片持ちばり式（Ｌ型・つま先あり）":"片持ちばり式（Ｌ型・つま先なし）"):"片持ちばり式（逆Ｌ型・つま先なし）")+'</dd>';
+  h+='<dt>擁壁の高さ</dt><dd>H = '+F(V.H,2)+' m（令第1条第4項の地上高）</dd>';
+  h+='<dt>土圧算定</dt><dd>試行くさび法</dd>';
+  h+='<dt>適用基準</dt><dd>鉄筋コンクリート造擁壁取扱基準集【八市型共通擁壁】</dd>';
+  h+='</dl></div>';
+  h+='<p style="font-size:11px;color:var(--ink2);margin:0 0 4px">'+
+     '本書は、安定計算（転倒・滑動・支持力）に加え、入力した断面・材料・配筋条件に基づく部材照査を含みます。部材照査位置は、8市基準集の構造計算例に合わせ、縦壁（固定部・中央部）、かかと版（固定部・中央部）、つま先版（固定部。つま先を有する形式の場合）に限定しています。各照査位置でコンクリート曲げ圧縮応力度、鉄筋引張応力度、コンクリートせん断応力度、必要鉄筋量および付着を照査します。地震時はA/B両ケースを各位置で独立計算し、同一位置で利用率の大きいケースを支配ケースとして採用します。ハンチ筋は主筋へ単純加算せず、独立した引張耐力（長期As×σsa。SD295は195N/mm²、その他はFs/1.5。短期As×Fs）と両端40dの直線定着長を照査します。ハンチ筋の設計引張力は図面に与えられていないため、接合部のストラット＆タイ等で別途算定して入力してください。</p>';
+
+  /* 1 設計条件 */
+  if(on("rpCond")){
+    h+='<h3>１　設計条件</h3>';
+    h+='<h4>(1) 荷重条件</h4><table><tbody>'+
+      '<tr><th class="l">積載荷重 q</th><td>'+F(V.q,1)+' kN/m²</td></tr>'+
+      '<tr><th class="l">設計水平震度 kh</th><td>常時 0　／　中地震時 0.20　／　大地震時 0.25</td></tr>'+
+      '<tr><th class="l">設計鉛直震度 kv</th><td>0.0</td></tr>'+
+      '<tr><th class="l">フェンス荷重 Pf</th><td>'+(V.fence?F(V.Pf,1)+' kN/m（天端＋'+F(V.hf,1)+' m）':'見込まない')+'</td></tr>'+
+      '<tr><th class="l">水圧</th><td class="l">'+(V.noWater?'考慮しない（水抜穴等の排水処理を規定どおり行い、地下水位の上昇を想定しないため）':'※前提が外れています。別途検討が必要')+'</td></tr>'+
+      '<tr><th class="l">受働土圧</th><td class="l">考慮しない</td></tr></tbody></table>';
+    h+=cite("基準集 第1章第4節 １(1)(2)(3)・３・(4)（県基準Ⅲ-54,55,61）");
+
+    h+='<h4>(2) 材料及び土質定数</h4><table><tbody>'+
+      '<tr><th class="l">鉄筋コンクリート γc</th><td>'+F(V.gammaC,1)+' kN/m³</td></tr>'+
+      '<tr><th class="l">背面土</th><td>'+esc(SOILS[V.soil].n)+'　φ = '+F(V.phi,0)+'°　γ = '+F(V.gammaS,1)+' kN/m³</td></tr>'+
+      '<tr><th class="l">基礎地盤</th><td>'+esc(SOILS[V.baseSoil].n)+'　μ = '+F(V.mu,2)+'　c = '+F(V.cb,1)+' kN/m²</td></tr>'+
+      '<tr><th class="l">長期許容支持力度 qa</th><td>'+F(V.qa,0)+' kN/m²</td></tr></tbody></table>';
+    h+=cite("基準集 表－１（摩擦係数）・表－２（内部摩擦角）・表－３（単位体積重量）");
+
+    h+='<h4>(3) 照査項目と許容値</h4><table><thead><tr><th class="l">照査項目</th><th>常時</th><th>中地震時</th><th>大地震時</th></tr></thead><tbody>'+
+      '<tr><th class="l">転倒（安定M／転倒M）</th><td>1.5</td><td>1.2</td><td>1.0</td></tr>'+
+      '<tr><th class="l">滑動（抵抗力／滑動外力）</th><td>1.5</td><td>1.2</td><td>1.0</td></tr>'+
+      '<tr><th class="l">支持力（最大接地圧）</th><td>長期許容<br>'+F(V.qa*1,0)+'</td><td>短期許容<br>'+F(V.qa*2,0)+'</td><td>極限支持力<br>'+F(V.qa*3,0)+'</td></tr>'+
+      '<tr><th class="l">合力の作用位置（参考）</th><td>B/6</td><td>規定なし</td><td>B/2</td></tr></tbody></table>';
+    h+=cite("転倒・滑動：基準集 表－８／支持力：県基準Ⅲ-29 表Ⅲ.２－２（短期＝長期の2倍、極限＝長期の3倍）／作用位置：基準集 第1章第4節 (1)カ・(3)カ");
+    h+='<div class="memo"><b>合力の作用位置について</b>　基準集は「底面の中心から底版幅の6分の1（大地震時は2分の1）以内であることが<b>望ましい</b>」とし、'+
+       '許容値を設定していません。したがって本書では参考値として示し、合否判定には算入していません。</div>';
+  }
+
+  /* 2 断面諸元 */
+  if(on("rpCond")){
+    h+='<h3>２　断面諸元</h3><table><tbody>'+
+      '<tr><th class="l">擁壁の高さ H（地上高）</th><td>'+F(V.H,3)+' m</td></tr>'+
+      '<tr><th class="l">根入れ深さ Df</th><td>'+F(V.Df,3)+' m</td></tr>'+
+      '<tr><th class="l">底版・壁際厚 tf</th><td>'+F(V.tf,3)+' m</td></tr>'+
+      '<tr><th class="l">底版・端部厚 tfEdge</th><td>'+F(V.tfEdge,3)+' m（直線テーパー）</td></tr>'+
+      '<tr><th class="l">底版幅 B</th><td>'+F(g.B,3)+' m</td></tr>'+
+      (V.type==="L"?'<tr><th class="l">つま先版長 b1</th><td>'+F(V.b1,3)+' m</td></tr>':'')+
+      '<tr><th class="l">かかと版長 b3</th><td>'+F(V.b3,3)+' m</td></tr>'+
+      '<tr><th class="l">たて壁 天端厚 t1 ／ 下端厚 t2</th><td>'+F(V.t1,3)+' ／ '+F(V.t2,3)+' m</td></tr>'+
+      '<tr><th class="l">全高（底版下面〜天端）</th><td>'+F(g.yTop,3)+' m</td></tr>'+
+      '<tr><th class="l">仮想背面の高さ</th><td>'+F(r0.yS,3)+' m</td></tr>'+
+      '<tr><th class="l">背面地盤の形状</th><td class="l">'+esc({flat:"水平",
+        slope:"一様勾配 β = "+F(V.beta,0)+"°",
+        broken:"小段 "+F(V.L1,2)+" m ＋ のり面 β = "+F(V.beta,0)+"°（高さ "+F(V.dH,2)+" m）以降水平"}[V.backMode])+'</td></tr>'+
+      '</tbody></table>';
+    h+=cite("擁壁の高さ：令第1条第4項（擁壁の下端は前面が地盤面と接する部分、上端との垂直距離が高さ）");
+  }
+
+  /* 3 荷重計算（自重） */
+  if(on("rpLoad")){
+    h+='<h3>３　自重の計算</h3>';
+    h+='<table><thead><tr><th class="l">部位</th><th>単位重量<br>kN/m³</th><th>面積<br>m²</th><th>重量 W<br>kN/m</th>'+
+       '<th>x<br>m</th><th>y<br>m</th><th>W·x<br>kN·m/m</th></tr></thead><tbody>';
+    r0.bodies.forEach(function(b){
+      h+='<tr><th class="l">'+esc(b.n)+'</th><td>'+F(b.g,1)+'</td><td>'+F(b.A,4)+'</td><td>'+F(b.W,3)+'</td><td>'+
+         F(b.cx,4)+'</td><td>'+F(b.cy,4)+'</td><td>'+F(b.W*b.cx,3)+'</td></tr>';
+    });
+    var mwx=r0.bodies.reduce(function(s,b){return s+b.W*b.cx;},0);
+    var mwy=r0.bodies.reduce(function(s,b){return s+b.W*b.cy;},0);
+    h+='<tr><th class="l">合計 Σ</th><td>—</td><td>—</td><td>'+F(r0.Wbody,3)+'</td><td>'+
+       F(mwx/r0.Wbody,4)+'</td><td>'+F(mwy/r0.Wbody,4)+'</td><td>'+F(mwx,3)+'</td></tr></tbody></table>';
+    h+='<p style="font-size:11px;color:var(--ink2);margin:-6px 0 8px">'+
+       '重心 x ＝ ΣW·x／ΣW ＝ '+F(mwx,3)+'／'+F(r0.Wbody,3)+' ＝ '+F(mwx/r0.Wbody,3)+' m　'+
+       '重心 y ＝ '+F(mwy/r0.Wbody,3)+' m（x はつま先から、y は底版下面から）</p>';
+    h+='<h4>(2) 積載荷重</h4>';
+    h+=eq("背面積載荷重","W ＝ q × 載荷幅",F(V.q,2)+" × "+F(r0.wq,3),F(r0.Wq,3)+" kN/m（x ＝ "+F(r0.xWq,3)+" m、載荷範囲：壁背面から "+F(r0.qStartX-r0.g.xTopBack,2)+"～"+(isFinite(r0.qEndX)?F(r0.qEndX-r0.g.xTopBack,2):"∞")+" m）");
+    h+=cite("計算例 1-4(2)：かかと版上の積載荷重を鉛直力として集計する。載荷幅は縦壁天端背面から仮想背面まで");
+    h+=cite("かかと版上の土は仮想背面より内側の土として自重に算入。安定性の照査における土圧作用面は鉛直仮想背面（基準集 図－11(a)）");
+  }
+
+  /* 4・5 ケースごとの土圧・安定計算 */
+  CASES.forEach(function(C,ci){
+    var subs=C.kh?[calcOne(ci,"A"),calcOne(ci,"B")]:[calcOne(ci,"A")];
+    if(subs.some(function(x){return !x;})) return;
+    var m=calc(ci);
+    var no=(ci===0)?"４":(ci===1?"５":"６");
+    h+='<h3>'+no+'　'+esc(C.n)+'の検討'+(C.kh?'（kh = '+C.kh+'）':'')+'</h3>';
+    if(ci===1) h+='<div class="memo">第2章第2節の計算例は常時と大地震時を示しており、中地震時の計算例はありません。'+
+      '基準集 第1章第4節 (2) の照査項目に従って計算しています。</div>';
+
+    if(C.kh&&on("rpCombo")) h+='<div class="memo"><b>地震時荷重の組合せ</b>　'+
+      '地震時荷重は「地震時土圧による荷重」又は「擁壁の自重に起因する地震時慣性力に常時土圧を加えた荷重」のうち大きい方とします。'+
+      '安定計算ではケースＡ（地震時土圧）とケースＢ（常時土圧＋慣性力）を別々に計算し、水平力合計ΣHが大きいケースを採用します。転倒・滑動・支持力は、その採用ケースの荷重一式を用いて一貫して照査し、照査項目ごとにA/Bを混在させません。部材計算のA/B扱いは、選択した部材設計方式に従います。<br>'+
+      'ケースＢの壁面摩擦角は、慣性力が壁面摩擦角の影響を受けないことから常時と同じ扱いとしています（基準集 表－７（内部版））。</div>';
+
+    subs.forEach(function(x,si){
+      var tag=C.kh?("ケース"+(si?"Ｂ（常時土圧＋慣性力）":"Ａ（地震時土圧）")):"";
+      if(tag) h+='<h4>'+esc(tag)+'</h4>';
+
+      if(on("rpEarth")){
+        h+='<p style="font-weight:600;margin:10px 0 4px">土圧の計算</p>';
+        if(x.khEarth>0&&V.deltaAuto){
+          h+=eq("θ（地震時合成角）","θ ＝ tan⁻¹kh","tan⁻¹("+C.kh+")",F(x.dInfo.th,3)+" °");
+          if(isFinite(x.dInfo.D))
+            h+=eq("Δ","sinΔ ＝ sin(β+θ)／sinφ","sin("+F(x.betaV,2)+"°+"+F(x.dInfo.th,2)+"°)／sin"+F(V.phi,0)+"°",F(x.dInfo.D,3)+" °");
+          h+=eq("壁面摩擦角 δ","tanδ ＝ sinφ·sin(θ+Δ−β)／(1−sinφ·cos(θ+Δ−β))",
+                "β ＝ "+F(x.betaV,2)+"°、φ ＝ "+F(V.phi,0)+"°",F(x.delta,3)+" °");
+        } else {
+          h+=eq("壁面摩擦角 δ","δ ＝ β（ただし β>φ のときは φ）","β ＝ "+F(x.betaV,2)+"°、φ ＝ "+F(V.phi,0)+"°",F(x.delta,3)+" °");
+        }
+        h+=cite("基準集 表－７(a)　安定性の照査及び基礎底版の部材設計");
+        h+=eq("主働土圧 P（試行くさび法）","P ＝ (W／cosθ)·sin(ω−φ+θ)／cos(ω−φ−δ) の最大値",
+              "すべり面 ω ＝ "+F(x.omega,2)+"°、くさび重量 W ＝ "+F(x.wW,2)+" kN/m",F(x.P,3)+" kN/m");
+        h+=eq("水平成分 Ph","Ph ＝ P·cosδ",F(x.P,3)+" × cos"+F(x.delta,2)+"°",F(x.Ph,3)+" kN/m");
+        h+=eq("鉛直成分 Pv","Pv ＝ P·sinδ",F(x.P,3)+" × sin"+F(x.delta,2)+"°",F(x.Pv,3)+" kN/m");
+        h+=eq("土圧の作用位置 hP",
+              "hP ＝ { PA × (H/3) ＋ ΔPA × (H/2) } ／ (PA ＋ ΔPA)",
+              "PA＝"+F(x.PA,3)+" kN/m、ΔPA＝"+F(x.dPA,3)+" kN/m、H＝"+F(x.yS,3)+" m",F(x.hP,3)+" m");
+        h+=cite("八市共通基準集 第2章第2節 計算例の土圧合力の分離（PA：H/3、ΔPA：H/2）");
+        if(C.kh){
+          h+=eq("躯体の慣性力","kh·ΣW",C.kh+" × "+F(x.Wsum,3),F(x.Hin,3)+" kN/m");
+        }
+        if(V.fence) h+=eq("フェンス荷重 Pf","天端から "+F(V.hf,1)+" m の位置に水平力",F(V.Pf,2)+" kN/m（底版下面から "+F(x.yFen,3)+" m）",F(x.Pfen,3)+" kN/m");
+      }
+
+      if(on("rpStab")){
+        h+='<p style="font-weight:600;margin:12px 0 4px">荷重の集計</p>';
+        h+='<table><thead><tr><th class="l">荷重の種類</th><th>Ｖ<br>kN/m</th><th>Ｈ<br>kN/m</th>'+
+           '<th>ｘ<br>m</th><th>ｙ<br>m</th><th>Ｖ·ｘ</th><th>Ｈ·ｙ</th></tr></thead><tbody>';
+        var gy=x.Min>1e-9?x.Min/Math.max(x.Hin,1e-9):0;
+        var rowsL=[["自重（W）",x.Wbody,x.khInert*x.Wbody,x.Mr-x.Wq*x.xWq-x.Pv*x.B,x.khInert*mwyOf(x)],
+                   ["土圧（PA）",0,x.PA*Math.cos(rad(x.delta)),0,x.PA*Math.cos(rad(x.delta))*(x.yS/3)],
+                   ["土圧（ΔPA）",0,x.dPA*Math.cos(rad(x.delta)),0,x.dPA*Math.cos(rad(x.delta))*(x.yS/2)],
+                   ["背面積載荷重",x.Wq,x.khInert*x.Wq,x.Wq*x.xWq,x.khInert*x.Wq*x.yS],
+                   ["土圧の鉛直成分（Pv）",x.Pv,0,x.Pv*x.B,0]];
+        if(x.Pfen>0) rowsL.push(["フェンス荷重",0,x.Pfen,0,x.Pfen*x.yFen]);
+        rowsL.forEach(function(z){
+          h+='<tr><th class="l">'+esc(z[0])+'</th><td>'+(z[1]?F(z[1],3):"―")+'</td><td>'+(z[2]?F(z[2],3):"―")+
+             '</td><td>'+(z[3]?F(z[3]/z[1],3):"―")+'</td><td>'+(z[4]&&z[2]?F(z[4]/z[2],3):"―")+
+             '</td><td>'+(z[3]?F(z[3],3):"―")+'</td><td>'+(z[4]?F(z[4],3):"―")+'</td></tr>';
+        });
+        h+='<tr style="font-weight:600"><th class="l">合計 Σ</th><td>'+F(x.SV,3)+'</td><td>'+F(x.SH,3)+
+           '</td><td>―</td><td>―</td><td>'+F(x.Mr,3)+'</td><td>'+F(x.Mo,3)+'</td></tr></tbody></table>';
+        h+=cite("計算例 1-4(4)・2-3(4) 荷重の集計"+(C.kh?"。地震時荷重は「地震時土圧による荷重」と「慣性力＋常時土圧」のうち大きい方":""));
+        h+='<p style="font-weight:600;margin:12px 0 4px">安定計算</p>';
+        h+=eq("鉛直力の合計 ΣV","ΣV ＝ ΣW ＋ Pv",F(x.Wsum,3)+" ＋ "+F(x.Pv,3),F(x.SV,3)+" kN/m");
+        h+=eq("水平力の合計 ΣH","ΣH ＝ Ph ＋ kh·ΣW ＋ Pf",
+              F(x.Ph,3)+" ＋ "+F(x.Hin,3)+" ＋ "+F(x.Pfen,3),F(x.SH,3)+" kN/m");
+        h+=eq("安定モーメント Mr","Mr ＝ Σ(W·x) ＋ Pv·B",
+              F(x.Mr-x.Pv*x.B,3)+" ＋ "+F(x.Pv,3)+"×"+F(x.B,3),F(x.Mr,3)+" kN·m/m");
+        h+=eq("転倒モーメント Mo","Mo ＝ Ph·hP ＋ kh·Σ(W·y) ＋ Pf·yf",
+              F(x.Ph,3)+"×"+F(x.hP,3)+" ＋ "+F(x.Min,3)+" ＋ "+F(x.Pfen*x.yFen,3),F(x.Mo,3)+" kN·m/m");
+        h+=eq("転倒に対する安全率","Fs ＝ Mr／Mo",F(x.Mr,3)+" ／ "+F(x.Mo,3),
+              F(x.FsOt,3)+"　≧　"+F(C.fs,1),x.ok.over?"ok":"ng");
+        h+=eq("滑動抵抗力 R","R ＝ ΣV·μ ＋ c·B",F(x.SV,3)+"×"+F(V.mu,2)+" ＋ "+F(V.cb,1)+"×"+F(x.B,3),F(x.Rsl,3)+" kN/m");
+        h+=eq("滑動に対する安全率","Fs ＝ R／ΣH",F(x.Rsl,3)+" ／ "+F(x.SH,3),
+              (isFinite(x.FsSl)?F(x.FsSl,3):"∞")+"　≧　"+F(C.fs,1),x.ok.slide?"ok":"ng");
+        h+=eq("合力の作用位置 d","d ＝ (Mr − Mo)／ΣV","("+F(x.Mr,3)+" − "+F(x.Mo,3)+") ／ "+F(x.SV,3),F(x.d,4)+" m");
+        h+=eq("偏心距離 e","e ＝ B／2 − d",F(x.B,3)+"／2 − "+F(x.d,4),
+              F(x.e,4)+" m"+(C.eDiv!==null?("　目安 ±"+F(x.eLim,4)+"（B/"+C.eDiv+"）"):"　基準集に規定なし"),"ref");
+        if(x.outside){
+          h+=eq("最大接地圧 q_max","—","合力が底版外に作用","算定不能","ng");
+        } else if(x.tri){
+          h+=eq("最大接地圧 q_max","|e|>B/6 のため三角形分布　q_max ＝ 2ΣV／(3·d′)",
+                "2×"+F(x.SV,3)+" ／ (3×"+F(Math.min(x.d,x.B-x.d),4)+")",
+                F(x.qmax,2)+" kN/m²　≦　"+F(x.qaUse,1),x.ok.bear?"ok":"ng");
+        } else {
+          h+=eq("最大接地圧 q_max","q_max ＝ (ΣV／B)(1 ＋ 6|e|／B)",
+                "("+F(x.SV,3)+"／"+F(x.B,3)+")(1 ＋ 6×"+F(Math.abs(x.e),4)+"／"+F(x.B,3)+")",
+                F(x.qmax,2)+" kN/m²　≦　"+F(x.qaUse,1),x.ok.bear?"ok":"ng");
+          h+=eq("最小接地圧 q_min","q_min ＝ (ΣV／B)(1 − 6|e|／B)","",F(x.qmin,2)+" kN/m²");
+        }
+        h+=cite("許容値 "+F(x.qaUse,1)+" kN/m² ＝ 長期許容 "+F(V.qa,0)+" × "+F(C.qaF,1)+"（"+C.qaN+"）　県基準Ⅲ-29 表Ⅲ.２－２");
+      }
+    });
+
+    /* 断面の検討（計算例 1-6・2-5） */
+    if(on("rpSec")&&V.memberOn){
+      var mm=membersEnvelope(m), A=mm.A;
+      h+='<h4>'+esc(C.n)+'の断面の検討</h4>';
+      h+=figMember(m,mm);
+      h+='<table><tbody>'+
+        '<tr><th class="l">許容応力度の区分</th><td class="l">'+esc(A.lab)+'</td></tr>'+
+        '<tr><th class="l">コンクリート 圧縮 σca</th><td>'+A.scFormula+' ＝ '+F(A.sc,2)+' N/mm²</td></tr>'+
+        '<tr><th class="l">コンクリート せん断 τca</th><td>'+A.tauFormula+' ＝ '+F(A.tau,2)+' N/mm²</td></tr>'+
+        '<tr><th class="l">コンクリート 付着 τoa</th><td>'+A.bondFormula+' ＝ '+F(A.bond,2)+' N/mm²</td></tr>'+
+        '<tr><th class="l">鉄筋 引張 σsa</th><td>'+A.ssFormula+' ＝ '+F(A.ss,2)+' N/mm²</td></tr>'+
+        '</tbody></table>';
+      h+=cite("内26 10(6)・表－５：鉄筋の長期許容引張応力度は原則Fs/1.5。SD295の計算例1-6は195N/mm²を採用するため、本計算も195N/mm²。短期はFs、コンクリートは表－４の長期値の2倍");
+      h+=eq("断面算定時の壁面摩擦角 δ","表－７(b)　"+mm.secs[0].dnote,"φ ＝ "+F(V.phi,0)+"°",F(mm.secs[0].delta,2)+" °");
+      h+=eq("縦壁実背面の傾斜角 θ","θ＝tan⁻¹((t2−t1)／Hw)","tan⁻¹(("+F(V.t2,3)+"−"+F(V.t1,3)+")／"+F(g.yTop-V.tf,3)+")",F(wallBackAngle(g),3)+" °");
+      var hBarReport=BARS[V.barH]||BARS.D13, hAsReport=hBarReport.a*1000/V.pitH;
+      h+='<div class="memo"><b>ハンチ斜め筋の独立照査：</b>長期許容引張耐力 '+F(hAsReport*100*steelAllowTensionLong()/1000,2)+' kN/m（σsa='+F(steelAllowTensionLong(),1)+' N/mm²）、短期許容引張耐力 '+F(hAsReport*100*V.fsY/1000,2)+' kN/m。壁側・底版側の直線定着はそれぞれ40d＝'+F(40*hBarReport.d/1000,3)+' m。設計引張力が未入力の場合、ハンチ筋の耐力照査は未完了です。</div>';
+      if(C.kh){
+        if(mm.modeKey==="hachishi"){
+          var arM=(mm.caseResults||[]).filter(function(q){return q.x.combo==="A";})[0],brM=(mm.caseResults||[]).filter(function(q){return q.x.combo==="B";})[0];
+          h+='<div class="memo"><b>部材A/B方式：八市方式</b>　安定計算ではΣH_A＝'+F(mm.loadSH_A,3)+'、ΣH_B＝'+F(mm.loadSH_B,3)+' kN/mを比較し、ケース'+esc(mm.stabilitySelectedCombo||"-")+'を採用しました。一方、部材照査はこのケースに固定せず、A・B両ケースを縦壁・かかと版・つま先版の各照査位置で独立計算し、当該位置の最大照査利用率を支配ケースとして採用します。下表のA/B断面力比較と「採用ケース」を参照してください。Aは地震時土圧、Bは常時土圧＋躯体等の慣性力です。</div>';
+        }else{
+          h+='<div class="memo"><b>部材A/B方式：従来方式</b>　A・B両ケースを独立計算し、同じ照査位置で曲げ・せん断・付着等を含む断面照査利用率が大きいケースを採用しています。全体で一つのA/Bに統一するのではなく、位置ごとに支配ケースを決めます。Aは地震時土圧、Bは常時土圧＋躯体・背面載荷分の慣性力です。</div>';
+        }
+      }
+      h+=cite("内25(7)：縦壁部材設計は実背面に土圧を作用／内25(8) 表－７(b)：壁面摩擦角／実背面角θを加味した水平成分 PAX=P cos(δ+θ)");
+      mm.secs.forEach(function(z){
+        if(z.r.bad) return;
+        h+='<p style="font-weight:600;margin:12px 0 4px">'+esc(z.n)+'　断面せい ＝ '+F(z.t,3)+' m　'+
+           esc(z.r.bar)+(z.face?"　"+esc(z.face):"")+(z.zone?"（"+esc(z.zone)+"）":"")+(z.caseLabel?'　<span style="color:var(--indigo)">支配：'+esc(z.caseLabel)+'</span>':'')+'</p>';
+        if(z.PAX!==undefined){
+          h+=eq("土圧水平成分 PAX","PAX＝P cos(δ＋θ)","δ="+F(z.delta,2)+"°、θ="+F(z.thetaWall,2)+"°",F(z.PAX,3)+" kN/m");
+          h+=eq("曲げモーメント M","M ＝ PAX·(h/3) ＋ ΔPAX·(h/2)"+(z.S>z.PAX+z.dPAX?" ＋ その他":""),
+                F(z.PAX,3)+"×"+F(z.h/3,3)+" ＋ "+F(z.dPAX,3)+"×"+F(z.h/2,3),F(z.M,3)+" kN·m/m");
+          var stemCent=(C.kh&&z.caseComparison&&z.caseComparison.B)?z.caseComparison.B:z;
+          h+=eq("縦壁自重区間の重心位置（"+(C.kh?"Bケース":"常時")+")",
+                "A＝h(t＋t1)/2、e＝h(t＋2t1)／{3(t＋t1)}",
+                "h＝"+F(z.h,3)+" m、t＝"+F(z.tWall,3)+" m、t1＝"+F(V.t1,3)+" m、A＝"+F(stemCent.stemWeight/Math.max(V.gammaC,1e-9),4)+" m²/m、W＝"+F(stemCent.stemWeight,3)+" kN/m",
+                "重心 x＝"+F(stemCent.stemCentroidX,3)+" m（底版前端基準）、y＝"+F(stemCent.stemCentroidY,3)+" m（底版下面基準）、切断面から e＝"+F(stemCent.stemCentroidArm,3)+" m");
+          if(C.kh&&z.caseComparison&&z.caseComparison.B)
+            h+=eq("縦壁自重の慣性力と断面モーメント","H＝kh·W、M＝H·e",
+                  "kh＝"+F(C.kh,3)+"、W＝"+F(stemCent.stemWeight,3)+" kN/m、e＝"+F(stemCent.stemCentroidArm,3)+" m",
+                  "H＝"+F(stemCent.stemInertialForce,3)+" kN/m、M＝"+F(stemCent.stemInertialMoment,3)+" kN·m/m");
+        }
+        else if(z.isFixedRoot){
+          h+=eq("かかと版固定部の計算モーメント M₀","上載荷重と地盤反力の差による片持ちばり","",F(z.Mraw,3)+" kN·m/m");
+          h+=eq("かかと版固定部の採用モーメント M","M ＝ min（|M₀|，|M縦壁固定部|）",
+                "min（"+F(Math.abs(z.Mraw),3)+"，"+F(z.MwallFixed,3)+"）",
+                F(z.M,3)+" kN·m/m"+(z.capApplied?"（縦壁固定部で上限）":"（上限未適用）"),"ref");
+          if(z.capApplied) h+=cite("八市型共通擁壁・第2章第2節 構造計算例：かかと版固定部Mが縦壁固定部Mを超える場合、かかと版固定部Mは縦壁固定部Mを超えないものとする。");
+        } else h+=eq("曲げモーメント M","上載荷重と地盤反力の差による片持ちばり","",F(z.M,3)+" kN·m/m");
+        h+=eq("せん断力 S","",""+"",F(z.S,3)+" kN/m");
+        if(z.caseComparison){var ca=z.caseComparison.A,cb=z.caseComparison.B;h+=eq("A/B荷重ケース比較","同一照査位置で両ケースを独立計算し、利用率の大きい側を採用","A：M="+(ca?F(ca.M,3):"—")+" kN·m/m、S="+(ca?F(ca.S,3):"—")+" kN/m、U="+(ca?F(ca.util,3):"—")+" ／ B：M="+(cb?F(cb.M,3):"—")+" kN·m/m、S="+(cb?F(cb.S,3):"—")+" kN/m、U="+(cb?F(cb.util,3):"—"),"支配ケース＝"+esc(z.governingCombo||"—"));}
+        h+=eq("有効高さ d","各層の鉄筋位置をAs加重平均", "断面せい D＝"+F(z.r.D,2)+" cm、かぶり＝"+F(z.r.cover/10,2)+" cm",
+              F(z.r.d,2)+" cm");
+        h+=eq("各層の鉄筋位置・有効高さ","各層の中心位置から dᵢ を算定し、As加重平均",
+              (z.r.layers||[]).map(function(q,i){return "第"+(i+1)+"層 "+q.bar+"@"+F(q.pitch,0)+"：As="+F(q.As,3)+"、オフセット="+F(q.offset,0)+"mm、dᵢ="+F(q.d,2)+"cm";}).join(" ／ "),
+              "合成 d＝"+F(z.r.d,2)+" cm");
+        h+=eq("鉄筋量 As","各層の断面積×1000／ピッチを合算",
+              (z.r.layers||[]).map(function(q){return q.bar+"×1000／"+F(q.pitch,0);}).join(" ＋ "),
+              F(z.r.As,3)+" ㎠/m　≧ 必要 "+F(z.r.atReq,3),z.r.okA?"ok":"ng");
+        h+=eq("中立軸比 k・j₁","k ＝ √(2np＋(np)²)−np、j₁ ＝ 1−k/3","n ＝ 15、p ＝ "+F(z.r.As/(100*z.r.d),5),
+              "k ＝ "+F(z.r.k,3)+"、j₁ ＝ "+F(z.r.j1,3));
+        h+=eq("コンクリートの曲げ圧縮応力度","σc ＝ 2M／(k·j₁·b·d²)","",F(z.r.sc,3)+" N/mm²　≦ "+F(A.sc,2),z.r.okC?"ok":"ng");
+        h+=eq("鉄筋の引張応力度","σs ＝ M／(As·j₁·d)","",F(z.r.ss,3)+" N/mm²　≦ "+F(A.ss,2),z.r.okS?"ok":"ng");
+        h+=eq("コンクリートのせん断応力度","τc ＝ S／(b·j₁·d)","",F(z.r.tau,3)+" N/mm²　≦ "+F(A.tau,2),z.r.okT?"ok":"ng");
+      });
+      if(C.omit) h+='<div class="memo">内26 ※2：八市型共通擁壁の標準構造図は大地震時の荷重で部材の短期許容応力度計算を行ったため、中地震時の部材計算は省略できます。</div>';
+    }
+
+    if(C.kh&&on("rpCombo")&&subs.length===2){
+      h+='<h4>地震時荷重ケースの選定と安定照査</h4>';
+      h+='<table><thead><tr><th class="l">照査項目</th><th>ケースＡ</th><th>ケースＢ</th><th>採用</th><th>許容値</th><th>判定</th></tr></thead><tbody>';
+      h+='<tr><th class="l">転倒 Fs</th><td>'+F(subs[0].FsOt,3)+'</td><td>'+F(subs[1].FsOt,3)+'</td><td>'+F(m.FsOt,3)+
+         '（'+m.gov.over+'）</td><td>'+F(C.fs,1)+'</td><td>'+(m.ok.over?"OK":"NG")+'</td></tr>';
+      h+='<tr><th class="l">滑動 Fs</th><td>'+(isFinite(subs[0].FsSl)?F(subs[0].FsSl,3):"∞")+'</td><td>'+
+         (isFinite(subs[1].FsSl)?F(subs[1].FsSl,3):"∞")+'</td><td>'+(isFinite(m.FsSl)?F(m.FsSl,3):"∞")+
+         '（'+m.gov.slide+'）</td><td>'+F(C.fs,1)+'</td><td>'+(m.ok.slide?"OK":"NG")+'</td></tr>';
+      h+='<tr><th class="l">q_max kN/m²</th><td>'+(subs[0].outside?"—":F(subs[0].qmax,2))+'</td><td>'+
+         (subs[1].outside?"—":F(subs[1].qmax,2))+'</td><td>'+(m.outside?"—":F(m.qmax,2))+
+         '（'+m.gov.bear+'）</td><td>'+F(m.qaUse,1)+'</td><td>'+(m.ok.bear?"OK":"NG")+'</td></tr>';
+      h+='</tbody></table>';
+    }
+  });
+
+  /* 照査結果一覧 */
+  h+='<h3>７　照査結果一覧</h3>';
+  h+='<table><thead><tr><th class="l">照査項目</th><th>常時</th><th>中地震時</th><th>大地震時</th></tr></thead><tbody>';
+  var rows=[["転倒 Fs","FsOt","over",1.0],["滑動 Fs","FsSl","slide",1.0],["最大接地圧 kN/m²","qmax","bear",1.0]];
+  rows.forEach(function(rw){
+    h+='<tr><th class="l">'+esc(rw[0])+'</th>';
+    CASES.forEach(function(C,ci){
+      var m=calc(ci);
+      if(!m){h+='<td>—</td>';return;}
+      var v=(rw[1]==="qmax")?(m.outside?"算定不能":F(m.qmax,2)):(isFinite(m[rw[1]])?F(m[rw[1]],3):"∞");
+      var lim=(rw[1]==="qmax")?F(m.qaUse,1):F(C.fs,1);
+      h+='<td>'+v+'<br><span style="font-size:10px;color:var(--ink2)">'+
+         ((rw[1]==="qmax")?"≦ ":"≧ ")+lim+'</span><br><b>'+(m.ok[rw[2]]?"OK":"NG")+'</b></td>';
+    });
+    h+='</tr>';
+  });
+  h+='<tr><th class="l">合力の作用位置 e m<br><span style="font-size:10px;font-weight:400">（参考）</span></th>';
+  CASES.forEach(function(C,ci){
+    var m=calc(ci);
+    if(!m){h+='<td>—</td>';return;}
+    h+='<td>'+F(m.e,4)+'<br><span style="font-size:10px;color:var(--ink2)">'+
+       (C.eDiv===null?"規定なし":"目安 ±"+F(m.eLim,4))+'</span><br><b style="color:var(--warnc)">参考</b></td>';
+  });
+  h+='</tr></tbody></table>';
+
+  /* 標準構造図との照合・構造細目 */
+  var SL=stdLookup();
+  if(SL&&!SL.none){
+    h+='<h3>８　標準構造図との照合</h3><table><tbody>';
+    if(SL.out) h+='<tr><th class="l">該当タイプ</th><td class="l">高さ '+F(SL.H,1)+' m に対応する標準構造図なし（'+esc(SL.pre)+' は'+(V.siteTest?'5.0':'2.0')+'m まで）</td></tr>';
+    else {
+      h+='<tr><th class="l">該当タイプ</th><td>'+esc(SL.name)+'</td></tr>'+
+         '<tr><th class="l">必要地耐力</th><td>'+SL.qaReq+' kN/m²　（入力 '+F(V.qa,0)+'）… '+(V.qa>=SL.qaReq?'満たす':'不足')+'</td></tr>'+
+         '<tr><th class="l">前提の基礎地盤</th><td>C ＝ '+SL.base.C+' kN/m²　φ ＝ '+SL.base.phi+'°'+(SL.base.mu!==undefined?'　μ ＝ '+SL.base.mu:'')+'</td></tr>';
+    }
+    h+='<tr><th class="l">現地試験等</th><td>'+(V.siteTest?'実施している':'実施していない（C=0・μ=0.3、2.0mまで）')+'</td></tr></tbody></table>';
+    h+=cite("内24 表「鉄筋コンクリート造擁壁標準構造図の種類」");
+  }
+  h+='<h3>９　構造細目</h3><table><thead><tr><th class="l">項目</th><th>値</th><th>判定</th><th class="l">規定</th></tr></thead><tbody>';
+  details().forEach(function(z){
+    h+='<tr><th class="l">'+esc(z.n)+'</th><td>'+(z.v!==undefined?F(z.v,3):'―')+'</td><td>'+(z.status|| (z.ok?'○':'×'))+
+       '</td><td class="l" style="font-family:var(--jp)">'+esc(z.note||z.s)+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  h+=cite("内25 2(1)〜(3) 構造体／内26 3(1)〜(5) 鉄筋／内23(8) 鉄筋のあきによる先端厚250mm");
+
+  /* 適用基準 */
+  if(on("rpRef")){
+    h+='<h3>１０　適用基準及び根拠</h3><table><tbody>';
+    [["適用範囲","鉄筋コンクリート造擁壁取扱基準集【八市型共通擁壁】第1章第1節（平塚市・鎌倉市・藤沢市・小田原市・茅ヶ崎市・秦野市・厚木市・大和市）"],
+     ["擁壁の高さの定義","令第1条第4項（地上高／見え高）"],
+     ["土圧の作用面","基準集 第1章第4節 ２(2)、図－11(a)：安定性の照査時は鉛直仮想背面"],
+     ["壁面摩擦角 δ","基準集 表－７(a)。地震時土圧は tanδ＝sinφ·sin(θ+Δ−β)／(1−sinφ·cos(θ+Δ−β))、β+θ≧φ のとき δ＝φ"],
+     ["土圧の作用位置","八市共通基準集の計算例に合わせ、背面土による PA は H/3、背面積載荷重による ΔPA は H/2 として合成"],
+     ["土圧係数の算定","基準集 第1章第4節 (1)オ・(2)カ・(3)オ：試行くさび法（県基準Ⅲ-57 表Ⅲ.3-5）"],
+     ["地震時荷重の組合せ","基準集 第1章第4節 １(2)：地震時土圧による荷重と、慣性力＋常時土圧のうち大きい方"],
+     ["地震時の検討の要否","基準集 第1章第4節 ４：高さ2mを超える場合は中地震時（kh=0.20）・大地震時（kh=0.25）の検討を行う。都計法施行規則第27条第2項・建基法施行令第142条第2項による同令第36条の3の準用"],
+     ["転倒・滑動の安全率","基準集 表－８（令第9条第2項第2号・第3号）"],
+     ["支持力","県基準Ⅲ-29 表Ⅲ.２－２：常時＝長期許容応力度、中地震時＝短期許容応力度（長期の2倍）、大地震時＝極限支持力（長期の3倍）。許容応力度は建基法施行令第93条・平13国交告1113号"],
+     ["合力の作用位置","基準集 第1章第4節 (1)カ（常時 B/6）・(3)カ（大地震時 B/2）。県基準Ⅲ-64に許容値の設定がないため参考扱い"],
+     ["土質定数","基準集 表－１（摩擦係数 0.5／0.4／0.3）、表－２（内部摩擦角 35°／30°／25°）、表－３（単位体積重量 18／17／16 kN/m³）"],
+     ["載荷重","基準集 第1章第4節 １(1)：木造2階建て程度として "+F(V.q,1)+" kN/m²"+(V.qMode!=="all"?"。本検討の載荷範囲は"+(V.qMode==="crest"?"縦壁背面天端からのり面上端まで":"縦壁背面天端から "+F(V.qStart,2)+"～"+F(V.qEnd,2)+" m")+"に限定":"")],
+     ["フェンス荷重","基準集 第1章第4節 １(3)：天端から1.1mの位置に Pf＝1kN/m 程度"],
+     ["受働土圧","基準集 第1章第4節 ３（県基準Ⅲ-61、県QA-30）：考慮しない"],
+     ["水圧","基準集 第1章第4節 (4)（県基準Ⅲ-54）"],
+     ["参考図書","盛土規制法に係る審査事務マニュアル（令和7年12月 神奈川県県土整備局）／盛土等防災マニュアルの解説［Ⅰ］（令和5年11月 盛土等防災研究会）"]
+    ].forEach(function(z){h+='<tr><th class="l" style="width:26%">'+esc(z[0])+'</th><td class="l" style="font-family:var(--jp)">'+esc(z[1])+'</td></tr>';});
+    h+='</tbody></table>';
+  }
+
+  /* 注記 */
+  if(on("rpNote")){
+    h+='<h3>１１　適用範囲及び留意事項</h3><div class="memo">'+
+      '<b>本書に含む部材照査</b><br>'+
+      '・入力した断面・材料・配筋条件に基づき、縦壁（固定部・中央部）、かかと版（固定部・中央部）、つま先版（固定部。つま先を有する形式の場合）を照査します。照査位置は8市基準集の構造計算例に合わせた指定位置です。<br>'+
+      '・各照査位置で、コンクリート曲げ圧縮応力度、鉄筋引張応力度、コンクリートせん断応力度、必要鉄筋量および付着を確認します。地震時はA/B両ケースを独立計算し、位置ごとに利用率の大きいケースを採用します。<br>'+
+      '・縦壁部材照査の土圧作用面は縦壁背面（実背面）、壁面摩擦角は表－７(b)によります。<br><br>'+
+      '<b>本書に含まれない検討</b><br>'+
+      '・主筋の定着長、カットオフ位置、重ね継手・機械式継手、フック等の定着性能および施工用配筋詳細の確認。ハンチ筋については入力された設計引張力に対する独立引張耐力と両端40dの直線定着長を照査しますが、設計引張力自体は接合部のストラット＆タイ等により別途算定して入力してください。<br>'+
+      '・擁壁を含む斜面全体の安定（円弧すべり）<br>'+
+      '・基礎地盤の圧密沈下、地盤改良を要する場合の検討<br><br>'+
+      '<b>前提条件</b><br>'+
+      '・'+(V.noWater?'水抜穴等の排水処理を規定どおり行い、地下水位の上昇が想定されないものとして水圧を考慮していません。':'※水圧の前提が外れています。静水圧の検討が別途必要です。')+'<br>'+
+      '・背面土の粘着力 c は見込んでいません。<br>'+
+      '・既存擁壁の照査に用いる場合、断面寸法は図面又は試掘により確認した値によります。'+
+      '地盤の許容応力度は現地試験等の結果によります（県基準Ⅲ-29）。<br>'+
+      '・本書は設計検討支援資料です。適用基準、現地条件、未照査項目および施工詳細を設計者が確認し、最終設計として取りまとめてください。</div>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function render(rebuild){
+  var r=calc(Math.min(cs,2));
+  if(rebuild) buildLeft(r);
+  var g=geom();
+
+  var dA=document.getElementById("dvA");
+  if(dA) dA.textContent="→ 底版幅 B = "+F(g.B,3)+" m　全高（底版下面〜天端）"+F(g.yTop,3)+" m";
+  var dB=document.getElementById("dvB");
+  if(dB){
+    if(V.backMode==="flat") dB.textContent="→ 天端と同じ高さで水平に続く地盤として計算します。";
+    else if(V.backMode==="slope") dB.textContent="→ たて壁背面からそのまま β="+F(V.beta,0)+"°（1："+F(1/Math.tan(rad(V.beta)),2)+"）で上がり続ける地盤。";
+    else dB.textContent="→ たて壁背面から水平に "+F(V.L1,2)+" m、そこから β="+F(V.beta,0)+"°（1："+
+      F(1/Math.tan(rad(V.beta)),2)+"）で "+F(V.dH,2)+" m 上がり、以降は水平。\n→ のり面の水平長 "+
+      F(g.xb-g.xa,2)+" m　のり肩は天端より "+F(g.dH,2)+" m 高い";
+  }
+  var dC=document.getElementById("dvC");
+  if(dC&&r){
+    var lines=[];
+    CASES.forEach(function(C,i){
+      var x=calcOne(i,"A"); if(!x) return;
+      var s="→ "+C.n+"：δ = "+F(x.delta,2)+"°";
+      if(C.kh>0){ s+="（地震時土圧 θ="+F(x.dInfo.th,2)+"°"+(isFinite(x.dInfo.D)?"、Δ="+F(x.dInfo.D,2)+"°":"")+"）";
+        var y=calcOne(i,"B"); if(y) s+="／常時土圧側 δ = "+F(y.delta,2)+"°"; }
+      if(x.dInfo.cap) s+=" ※φで頭打ち";
+      lines.push(s);
+    });
+    lines.push("→ 仮想背面位置の地表面勾配 β = "+F(r.betaV,1)+"°");
+    lines.push("→ "+SOILS[V.soil].note);
+    dC.textContent=lines.join("\n");
+  }
+  var dF=document.getElementById("dvF");
+  if(dF&&r) dF.textContent="→ 採用 μ = "+F(r.muUse,4)+
+    (V.muMode==="tanphi"?"（tan"+F(V.phiB,0)+"° 内25：試験確認）":(V.muMode==="notest"?"（内25：試験なしは0.3）":"（表－１）"))+
+    "\n→ 底面の付着力 c = "+F(V.cb,1)+" kN/m²";
+  var dG=document.getElementById("dvG");
+  if(dG){
+    var L=stdLookup();
+    if(!L||L.none) dG.textContent="→ 該当する標準構造図の系列がありません";
+    else if(L.out) dG.textContent="→ 高さ "+F(L.H,1)+" m は標準構造図の範囲外（"+L.pre+" は"+(V.siteTest?"5.0":"2.0")+"m まで）";
+    else dG.textContent="→ 該当タイプ "+L.name+"\n→ 必要地耐力 "+L.qaReq+" kN/m²（入力 "+F(V.qa,0)+"）… "+
+      (V.qa>=L.qaReq?"満たす":"不足")+"\n→ 標準構造図の基礎地盤 C="+L.base.C+" kN/m²、φ="+L.base.phi+"°"+
+      (L.base.mu!==undefined?"、μ="+L.base.mu:"");
+  }
+  var dH=document.getElementById("dvH");
+  if(dH&&r&&V.memberOn){
+    var A=allow(r.ci);
+    dH.textContent="→ "+A.lab+"　σca="+F(A.sc,2)+"　τca="+F(A.tau,2)+"　τoa="+F(A.bond,2)+"　σsa="+F(A.ss,1)+" N/mm²"+
+      "\n→ 断面算定時の壁面摩擦角 δ = "+F(deltaMember(V.phi,r.khEarth).d,2)+"°（"+deltaMember(V.phi,r.khEarth).note+"）";
+  }
+  var dQ=document.getElementById("dvQ");
+  if(dQ){
+    if(V.qMode==="custom" && !(V.qEnd>V.qStart)){
+      dQ.textContent="⚠ 終点距離は始点距離より大きく入力してください。現在は有効な載荷区間がありません。";
+      dQ.style.color="#9E3A28";
+    }else if(r){
+      var g2=r.g;
+      dQ.style.color="";
+      if(!isFinite(r.qEndX)) dQ.textContent="→ 縦壁背面天端から背面全域に q = "+F(V.q,1)+" kN/m² を載荷";
+      else dQ.textContent="→ 載荷区間：縦壁背面天端から "+F(r.qStartX-g2.xTopBack,3)+"～"+
+        F(r.qEndX-g2.xTopBack,3)+" m\n→ 載荷区間外は無載荷\n"+
+        "→ かかと版上の載荷幅 "+F(r.wq,3)+" m（W = "+F(r.Wq,2)+" kN/m、重心 x = "+F(r.xWq,3)+" m）";
+    }
+  }
+  var warns=[];
+  if(V.t1>V.t2) warns.push("たて壁の天端厚が下端厚を上回っています。入力を確認してください。");
+  if(!(V.tf>0&&V.tfEdge>0)) warns.push("底版厚 tf・端部厚 tfEdge は0より大きい値を入力してください。");
+  if(V.Df>=V.H+V.tf) warns.push("根入れが擁壁の高さを超えています。");
+  if(V.backMode==="slope"&&V.beta>=V.phi-0.5) warns.push("一様勾配では β が内部摩擦角 φ 以上になると土圧が発散します。のり面高さが有限なら「小段＋のり面」で入力してください。");
+  if(V.backMode==="broken"&&V.beta>=V.phi-0.5) warns.push("のり面勾配 β が内部摩擦角 φ 以上です。のり面高さが有限なので土圧は計算できますが、のり面自体が自立しない勾配です。のり面の安定を別途確認してください。");
+  if(!r&&!warns.length) warns.push("入力値では断面が成立していません。寸法を確認してください。");
+
+  var co="";
+  if(V.backMode==="broken") co+='<div class="info"><b>折れ線の背面地盤</b>は、すべり面が小段で止まるか、のり面まで届くかで土圧が変わります。'+
+    'このツールはすべり面と地表面の交点を区間ごとに解いてくさび重量を求めるので、換算勾配に置き換えずに計算できます。'+
+    '土圧の作用高さも、深さごとの土圧強度から求めています。</div>';
+  if(warns.length) co+='<div class="warn">'+warns.map(function(w){return "<p>"+esc(w)+"</p>";}).join("")+'</div>';
+  document.getElementById("callout").innerHTML=co;
+  document.getElementById("fig").innerHTML=figSection(r)+
+    '<p style="margin:10px 0 6px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--indigo)">照査図</p>'+figCheck(r);
+
+  var out=document.getElementById("out");
+  if(!r){out.innerHTML='<p style="margin:0;font-size:13px;color:var(--ink2)">入力値を確認してください。</p>';return;}
+
+  /* --- 標準構造図タブ --- */
+  if(cs===4){
+    var r0=calc(0);
+    var mm0=(r0&&V.memberOn)?membersEnvelope(r0):null;
+    var dh='<h2 class="solo">標準構造図</h2>';
+    dh+='<p style="font-size:12px;color:var(--ink2);margin:0 0 10px">'+
+      '入力した断面寸法と配筋から、基準集 第2章第1節の標準構造図と同じ体裁で作図します。'+
+      '断面図・縦壁配筋図・底版配筋図・条件欄を含みます。</p>';
+    dh+='<div class="bar"><button class="btn" id="dprint">図面を印刷／PDF保存</button>'+
+      '<button class="btn gh" id="dsvg">SVGで保存</button><span class="msg" id="dmsg"></span></div>';
+    dh+='<div id="dwgbox" style="margin-top:14px">'+figStdDwg(r0,mm0)+'</div>';
+    out.innerHTML=dh;
+    document.getElementById("dprint").onclick=function(){window.print();};
+    document.getElementById("dsvg").onclick=function(){
+      var sv=document.querySelector("#dwgbox svg");
+      if(!sv) return;
+      var src='<?xml version="1.0" encoding="UTF-8"?>\n'+sv.outerHTML;
+      var bl=new Blob([src],{type:"image/svg+xml;charset=utf-8"});
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(bl);
+      a.download="標準構造図_"+(stdLookup()&&stdLookup().name?stdLookup().name:"擁壁")+".svg";
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+      var m4=document.getElementById("dmsg");m4.textContent="保存しました";
+      setTimeout(function(){m4.textContent="";},2400);
+    };
+    return;
+  }
+
+  /* --- 構造計算書タブ --- */
+  if(cs===3){
+    var rh='<h2 class="solo">構造計算書の出力</h2>';
+    rh+='<p style="font-size:12px;color:var(--ink2);margin:0 0 10px">'+
+      '基準集 第2章第2節の構造計算例に倣い、式・代入値・結果の順に出力します。'+
+      '掲載する項目は任意に選べます。</p>';
+    rh+='<label class="fld"><span class="fl">工事名</span><span class="fi">'+
+      '<input type="text" data-rt="rpTitle" value="'+esc(V.rpTitle)+'" style="width:190px;text-align:left"></span></label>';
+    rh+='<label class="fld"><span class="fl">施工場所</span><span class="fi">'+
+      '<input type="text" data-rt="rpSite" value="'+esc(V.rpSite)+'" style="width:190px;text-align:left"></span></label>';
+    rh+='<label class="fld"><span class="fl">整理番号</span><span class="fi">'+
+      '<input type="text" data-rt="rpNo" value="'+esc(V.rpNo)+'" style="width:190px;text-align:left"></span></label>';
+    rh+='<div style="margin-top:10px" class="rpopt">'+
+      chk("rpCond","設計条件・断面諸元")+chk("rpLoad","自重の計算")+
+      chk("rpEarth","土圧の計算")+chk("rpStab","安定計算")+
+      chk("rpCombo","地震時荷重の組合せ（A・B比較）")+chk("rpSec","部材の断面検討")+chk("rpRef","適用基準及び根拠")+
+      chk("rpNote","適用範囲及び留意事項")+chk("rpAll","すべて出力（上の指定を無視）")+'</div>';
+    rh+='<div class="bar"><button class="btn" id="rprint">計算書を印刷／PDF保存</button>'+
+      '<button class="btn gh" id="rcopy">テキストでコピー</button>'+
+      '<button class="btn gh" id="rsave">HTMLで保存</button><span class="msg" id="msg"></span></div>';
+    rh+='<div style="margin-top:16px">'+report()+'</div>';
+    out.innerHTML=rh;
+
+    document.getElementById("rprint").onclick=function(){window.print();};
+    document.getElementById("rcopy").onclick=function(){
+      var t=summary(),m2=document.getElementById("msg");
+      var done=function(ok){m2.textContent=ok?"コピーしました":"コピーできませんでした";
+        setTimeout(function(){m2.textContent="";},2400);};
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(t).then(function(){done(true);},function(){fb(t,done);});
+      else fb(t,done);
+    };
+    document.getElementById("rsave").onclick=function(){
+      var css="";
+      Array.prototype.forEach.call(document.styleSheets,function(sh){
+        try{Array.prototype.forEach.call(sh.cssRules,function(cr){css+=cr.cssText+"\n";});}catch(e){}
+      });
+      var doc='<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">'+
+        '<title>Ｌ型擁壁 構造計算書</title><style>'+css+
+        'body{background:#fff;padding:24px}</style></head><body>'+report()+'</body></html>';
+      var bl=new Blob([doc],{type:"text/html;charset=utf-8"});
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(bl);
+      a.download="Ｌ型擁壁_構造計算書.html";
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+      var m3=document.getElementById("msg");
+      m3.textContent="保存しました";setTimeout(function(){m3.textContent="";},2400);
+    };
+    return;
+  }
+  var C=r.C;
+
+  var gv=function(k){return (r.merged&&r.gov)?"　採用ケース："+r.gov[k]+"（"+COMBOS[r.gov[k]==="A"?0:1].n+"）":"";};
+  var h='<p style="font-size:12px;color:var(--ink2);margin:0 0 10px;font-family:var(--mono)">'+
+    esc(C.n)+(C.kh>0?"　設計水平震度 kh = "+C.kh:"")+'　転倒・滑動の安全率 '+F(C.fs,1)+'　支持力 '+esc(C.qaN)+'</p><div class="vds">';
+  h+=vd("転倒",r.ok.over,"Fs = "+F(r.FsOt),"必要 "+F(C.fs,1)+" 以上",
+        "安定 Mr = "+F(r.Mr,1)+" ／ 転倒 Mo = "+F(r.Mo,1)+" kN·m/m"+gv("over"),
+        "基準集 表－８（令第9条第2項第2号）");
+  h+=vd("滑動",r.ok.slide,"Fs = "+F(r.FsSl),"必要 "+F(C.fs,1)+" 以上",
+        "抵抗 "+F(r.Rsl,1)+" ／ 滑動力 "+F(r.SH,1)+" kN/m"+gv("slide")+
+        (r.ok.slide?"":"　不足 "+F(r.dRneed,1)+" kN/m（必要 μ = "+F(r.muNeed,3)+"）"),
+        "基準集 表－８（令第9条第2項第3号）。摩擦係数は表－１、底面の付着力は見込まない");
+  h+=vd("支持力",r.ok.bear,r.outside?"算定不能":"q = "+F(r.qmax,1),"許容 "+F(r.qaUse,1)+" kN/m²",
+        (r.outside?"合力が底版の外に出ています":
+        ("最小 "+F(r.qmin,1)+" kN/m²"+(r.tri?"（三角形分布・底版に浮上りあり）":"")+"　最大は"+(r.heelSide?"かかと":"つま先")+"側"))+gv("bear"),
+        "県基準Ⅲ-29 表Ⅲ.２－２：長期qa="+F(V.qa,0)+" × "+F(C.qaF,1)+" ＝ "+esc(C.qaN));
+  h+='</div>';
+
+  /* 滑動が不足するときの手当て：突起（基準集 第1章第2節） */
+  if(!r.ok.slide||V.key){
+    var kw=[];
+    if(!r.keyOkBase) kw.push("突起なしの安全率が "+F(r.FsNoKey,3)+" で 1.0 を下回っています。基準集は「底版幅は、突起なしでも滑動に対する安全率1.0を確保できる幅とすること」としているため、まず底版幅の拡大を検討してください。");
+    if(V.key&&r.keyOkH===false) kw.push("突起の高さ "+F(V.keyH,3)+" m が、底版幅の10〜15%（"+F(r.keyHmin,3)+"〜"+F(r.keyHmax,3)+" m）の範囲外です。");
+    if(V.key&&!V.hardGround) kw.push("突起は原則として硬質地盤（堅固な地盤や岩盤）の場合に用いるものとされています。");
+    h+='<div style="margin-top:11px;border:1px solid var(--rule);border-left:4px solid var(--warnc);background:#fff;padding:10px 12px">'+
+       '<div style="font-size:12.5px;font-weight:600;margin-bottom:5px">滑動に対する手当て（突起）</div>'+
+       '<div style="font-family:var(--mono);font-size:12.5px;line-height:1.7">'+
+       '不足抵抗力　ΔR ＝ '+F(C.fs,1)+'×'+F(r.SH,1)+' − '+F(r.Rsl,1)+' ＝ <b>'+F(r.dRneed,1)+' kN/m</b><br>'+
+       '必要摩擦係数　μ ≧ '+F(r.muNeed,3)+'（現在 '+F(V.mu,2)+'）<br>'+
+       '突起高さの範囲　'+F(r.keyHmin,3)+' 〜 '+F(r.keyHmax,3)+' m（底版幅の10〜15%）</div>'+
+       (kw.length?'<div style="font-size:11.5px;color:#6E2A1D;margin-top:7px;line-height:1.55">'+
+         kw.map(function(w){return "・"+esc(w);}).join("<br>")+'</div>':'')+
+       '<div style="font-size:11px;color:var(--ink2);margin-top:7px;line-height:1.5">'+
+       '突起による滑動抵抗力の算定式は基準集に示されておらず、「道路土工−擁壁工指針」「地盤工学ハンドブック」等によるものとされています。'+
+       'ここでは不足している抵抗力までを示します。突起の設計は別途行ってください。'+
+       '<br><span style="color:var(--indigo)">根拠：基準集 第1章第2節 ■突起（盛土マニュアル P450）（1)〜(5)</span></div></div>';
+  }
+
+  /* --- 部材の断面検討（内25(7)(8)・内26・計算例 1-6） --- */
+  if(V.memberOn){
+    var mm=membersEnvelope(r), A=mm.A;
+    h+='<div style="margin-top:14px"><div style="font-size:12.5px;font-weight:600;margin-bottom:6px">'+
+       '部材の断面検討　<span style="font-weight:400;color:var(--ink2);font-family:var(--mono);font-size:11px">'+
+       esc(A.lab)+'　σca='+F(A.sc,2)+'　τca='+F(A.tau,2)+'　σsa='+F(A.ss,1)+'</span></div>';
+    h+=figMember(r,mm);
+    h+='<table class="wt"><thead><tr><th>照査区分・断面</th><th>採用ケース</th><th>主鉄筋</th><th>厚さ m</th><th>As / 必要As<br>cm²/m</th><th>Σφ / 必要Σφ<br>cm/m</th><th>M kNm/m</th><th>S kN/m</th>'+
+       '<th>σc</th><th>σs</th><th>τ</th><th>判定</th></tr></thead><tbody>';
+    mm.secs.forEach(function(z){
+      if(z.r.bad){h+='<tr><td>'+esc(z.n)+'</td><td colspan="11">かぶりが厚さを超えています</td></tr>';return;}
+      var bad=function(v,ok){return ok?F(v,3):'<b style="color:var(--ng)">'+F(v,3)+'</b>';};
+      var extraStatus=(z.n.indexOf("かかと版")===0&&V.heelTopExtraOn)?'<br><span style="font-size:10px;color:#8A6A1F">上面追加筋 '+(z.heelExtraApplied?'範囲内・加算':'範囲外または上面引張でないため不加算')+'</span>':'';
+      h+='<tr><td><span style="font-size:10px;color:var(--ink2)">'+esc(z.checkClassLabel||"")+'</span><br>'+esc(z.n)+(z.face?'（'+esc(z.face)+'）':'')+(z.capApplied?'<br><span style="font-size:10px;color:var(--indigo)">縦壁固定部Mで上限</span>':'')+'</td><td>'+esc(z.caseLabel||"常時")+'</td><td>'+esc(z.r.bar)+extraStatus+'</td><td>'+F(z.t,3)+'</td><td>'+
+         bad(z.r.As,z.r.okA)+' / '+F(z.r.atReq,3)+'</td><td>'+bad(z.r.ph,z.r.okP)+' / '+F(z.r.phReq,1)+'</td><td>'+F(z.M,2)+(z.capApplied?'<br><span style="font-size:10px;color:var(--ink2)">元 '+F(z.Mraw,2)+'</span>':'')+'</td><td>'+F(z.S,2)+'</td><td>'+
+         bad(z.r.sc,z.r.okC)+'</td><td>'+bad(z.r.ss,z.r.okS)+'</td><td>'+bad(z.r.tau,z.r.okT)+'</td><td>'+
+         (z.r.ok?'<span style="color:var(--ok);font-weight:600">OK</span>':'<span style="color:var(--ng);font-weight:600">NG</span>')+'</td></tr>';
+      if(z.caseComparison){var ca=z.caseComparison.A,cb=z.caseComparison.B;h+='<tr><td colspan="12" style="text-align:left;font-size:10.5px;color:var(--ink2);padding-top:2px;padding-bottom:3px">A：M '+(ca?F(ca.M,2):'—')+' kN·m/m・S '+(ca?F(ca.S,2):'—')+' kN/m・利用率 '+(ca?F(ca.util,3):'—')+'　｜　B：M '+(cb?F(cb.M,2):'—')+' kN·m/m・S '+(cb?F(cb.S,2):'—')+' kN/m・利用率 '+(cb?F(cb.util,3):'—')+'</td></tr>'; if(z.n.indexOf("縦壁")===0) h+='<tr><td colspan="12" style="text-align:left;font-size:10.5px;color:var(--ink2);padding:0 8px 7px">配筋：'+esc(z.zone||'')+'　｜　Bケース縦壁自重：W='+F(cb?cb.stemWeight:0,3)+' kN/m、重心位置 x='+F(cb?cb.stemCentroidX:0,3)+' m（底版前端基準）、y='+F(cb?cb.stemCentroidY:0,3)+' m（底版下面基準）、切断面からの高さ e='+F(cb?cb.stemCentroidArm:0,3)+' m、慣性力 '+F(cb?cb.stemInertialForce:0,3)+' kN/m、断面モーメント '+F(cb?cb.stemInertialMoment:0,3)+' kN·m/m</td></tr>'; }
+    });
+    h+='</tbody></table>';
+    h+='<div class="memo"><b>8市基準集の指定照査位置：</b> '+(mm.formalOk?'<span style="color:var(--ok)">すべてOK</span>':'<span style="color:var(--ng)">NGあり</span>')+'（'+(mm.formalCount||mm.secs.length||0)+'断面）。照査位置は縦壁の固定部・中央部、かかと版の固定部・中央部、つま先版の固定部（つま先を有する形式のみ）です。0.5m間隔等の補助走査は行いません。</div>';
+    h+='<p style="font-size:11px;color:var(--ink2);margin:6px 0 0;line-height:1.5">'+
+       '縦壁中央部 前面 '+esc(V.barStemFront)+'@'+F(V.pitStemFront,0)+'／背面 '+esc(V.barStemBack)+'@'+F(V.pitStemBack,0)+'、固定部 前面 '+esc(V.barStemFrontFixed)+'@'+F(V.pitStemFrontFixed,0)+(V.stemFrontExtraOn?'＋'+esc(V.barStemFrontExtra)+'@'+F(V.pitStemFrontExtra,0):'')+'／背面 '+esc(V.barStemBackFixed)+'@'+F(V.pitStemBackFixed,0)+(V.stemBackExtraOn?'＋'+esc(V.barStemBackExtra)+'@'+F(V.pitStemBackExtra,0):'')+'（固定部配筋範囲'+F(Math.min(V.hSplit,(r.g.yTop-V.tf)/2),2)+'m、かぶり'+F(V.covW,0)+'）／かかと版 上面 '+esc(V.barHeelTop)+'@'+F(V.pitHeelTop,0)+(V.heelTopExtraOn?'＋追加 '+esc(V.barHeelTopExtra)+'@'+F(V.pitHeelTopExtra,0)+'（範囲x='+F(V.heelTopExtraStart,2)+'～'+F(V.heelTopExtraEnd,2)+'m、壁前面基準、Δz='+F(V.heelTopExtraOffset,0)+'mm）':'')+'・下面 '+esc(V.barHeelBottom)+'@'+F(V.pitHeelBottom,0)+'（かぶり'+F(V.covF,0)+'）／ハンチ '+esc(V.barH)+'@'+F(V.pitH,0)+'　'+
+       '断面算定時の壁面摩擦角 δ='+F(mm.secs[0].delta,2)+'°、実背面傾斜 θ='+F(wallBackAngle(r.g),2)+'°（'+esc(mm.secs[0].dnote)+'）'+
+       '<br>'+(C.kh?(mm.modeKey==="hachishi"?
+         (function(){return '八市方式：安定計算はΣH_A='+F(mm.loadSH_A,2)+'、ΣH_B='+F(mm.loadSH_B,2)+' kN/mからケース'+(mm.stabilitySelectedCombo||"-")+'を採用。部材照査はA/B両ケースを各照査位置で計算し、位置ごとの支配ケースを採用。';})():
+         '従来方式：同じ照査位置でA/Bの断面照査利用率（曲げ・せん断・付着等を含む）を比較し、その位置の不利側ケースを採用。'):'常時は単一荷重ケース。')+
+       '<br><span style="color:var(--indigo)">根拠：内25(7)(8) 実背面・表－７(b)／内26(6)〜(10) 許容応力度／第2章第2節 1-6。かかと版固定部は縦壁固定部Mを上限。</span></p></div>';
+    if(C.omit) h+='<div style="margin-top:9px;font-size:11.5px;color:var(--ink2);background:#F5F7F8;border:1px solid var(--rule);padding:8px 11px;line-height:1.55">'+
+      '内26 ※1※2：大地震時の安定計算を行う場合は中地震時の安定計算を、大地震時の荷重で部材の短期許容応力度計算を行った場合は中地震時の部材計算を、それぞれ省略できます。</div>';
+  }
+
+  /* --- 標準構造図との照合（内24）と構造細目（内25・内26） --- */
+  var SL=stdLookup();
+  if(SL&&!SL.none){
+    h+='<div style="margin-top:14px;border:1px solid var(--rule);background:#fff;padding:10px 12px'+
+       (SL.out?'':(V.qa>=SL.qaReq?';border-left:4px solid var(--ok)':';border-left:4px solid var(--ng)'))+'">'+
+       '<div style="font-size:12.5px;font-weight:600;margin-bottom:5px">標準構造図との照合（内24）</div>';
+    if(SL.out) h+='<div style="font-size:12.5px">高さ '+F(SL.H,1)+' m に対応する標準構造図はありません（'+esc(SL.pre)+' は'+(V.siteTest?'5.0':'2.0')+'m まで）。</div>';
+    else h+='<div style="font-family:var(--mono);font-size:12.5px;line-height:1.7">'+
+       '該当タイプ　'+esc(SL.name)+'<br>必要地耐力　'+SL.qaReq+' kN/m²　（入力 '+F(V.qa,0)+'）… <b>'+(V.qa>=SL.qaReq?'満たす':'不足')+'</b><br>'+
+       '前提の基礎地盤　C='+SL.base.C+' kN/m²　φ='+SL.base.phi+'°'+(SL.base.mu!==undefined?'　μ='+SL.base.mu:'')+'</div>';
+    h+='<div style="font-size:11px;color:var(--ink2);margin-top:6px">'+
+       (V.siteTest?'現地試験等あり':'現地試験等なし（C=0・μ=0.3、2.0mまで）')+
+       '<br><span style="color:var(--indigo)">根拠：内24 表「鉄筋コンクリート造擁壁標準構造図の種類」</span></div></div>';
+  }
+  var DT=details(), dtNG=DT.filter(function(z){return z.ok===false;}), dtPending=DT.filter(function(z){return z.status==="未入力";});
+  h+='<div style="margin-top:14px;border:1px solid var(--rule);background:#fff;padding:10px 12px;border-left:4px solid '+
+     (dtNG.length?'var(--ng)':(dtPending.length?'var(--warnc)':'var(--ok)'))+'">'+
+     '<div style="font-size:12.5px;font-weight:600;margin-bottom:5px">構造細目（内25・内26）'+(dtPending.length?'　<span style="color:var(--warnc)">定着未入力 '+dtPending.length+'項目</span>':'')+'</div>'+
+     '<table class="wt" style="margin-top:2px"><tbody>';
+  DT.forEach(function(z){
+    h+='<tr><td>'+esc(z.n)+'</td><td>'+(z.v!==undefined?F(z.v,3):'')+'</td><td>'+
+       (z.status?'<span style="color:var(--warnc)">'+esc(z.status)+'</span>':(z.ok?'<span style="color:var(--ok)">○</span>':'<span style="color:var(--ng);font-weight:600">×</span>'))+
+       '</td><td style="text-align:left;font-family:var(--jp);font-size:11px;color:var(--ink2)">'+esc(z.note||z.s)+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+
+  /* 参考項目：合力の作用位置。基準集(1)カ・(3)カ とも「望ましい」止まりなので合否には算入しない */
+  h+='<div style="margin-top:11px;border:1px solid var(--rule);border-left:4px solid var(--warnc);background:#fff;padding:10px 12px">'+
+     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">'+
+     '<span style="font-size:12.5px;font-weight:600">合力の作用位置（参考）</span>'+
+     '<span style="font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;padding:1px 7px;background:var(--warnc);color:#fff">参 考</span></div>'+
+     '<div style="font-family:var(--mono);font-size:14px">e = '+F(r.e,3)+' m（つま先から d = '+F(r.d,3)+' m）</div>'+
+     '<div style="font-family:var(--mono);font-size:11px;color:var(--ink2);margin-top:2px">'+
+     (C.eDiv===null?'基準集に規定なし':'目安 ±'+F(r.eLim,3)+' m（B/'+C.eDiv+'）… '+(r.eRef?'範囲内':'範囲外'))+'</div>'+
+     '<div style="font-size:11px;color:var(--ink2);margin-top:5px;line-height:1.45">'+
+     '基準集 第1章第4節 (1)カ は常時 B/6、(3)カ は大地震時 B/2 としていますが、いずれも「望ましい」であり許容値が設定されていないため、合否判定には算入していません。中地震時は規定がありません。'+
+     '<br><span style="color:var(--indigo)">根拠：基準集 第1章第4節 (1)カ・(3)カ（県基準Ⅲ-64）</span></div></div>';
+
+  /* 地震時 A・B ケースの比較 */
+  if(r.merged&&r.subs.length===2){
+    var A=r.subs[0],B2=r.subs[1];
+    h+='<table class="wt"><thead><tr><th>地震時荷重の組合せ</th><th>δ °</th><th>P kN/m</th><th>ΣH kN/m</th>'+
+       '<th>転倒 Fs</th><th>滑動 Fs</th><th>q_max</th></tr></thead><tbody>';
+    [["A 地震時土圧",A],["B 常時土圧＋慣性力",B2]].forEach(function(z){
+      var lab=z[0],x=z[1];
+      h+='<tr><td>'+esc(lab)+'</td><td>'+F(x.delta,2)+'</td><td>'+F(x.P,2)+'</td><td>'+F(x.SH,2)+'</td><td>'+
+         F(x.FsOt)+'</td><td>'+(isFinite(x.FsSl)?F(x.FsSl):"∞")+'</td><td>'+(x.outside?"—":F(x.qmax,1))+'</td></tr>';
+    });
+    h+='<tr style="font-weight:600"><td>採用（ΣHが大きいケース '+esc(r.selectedCombo||"-")+'）</td><td>—</td><td>—</td><td>'+F(r.SH,2)+'</td><td>'+
+       F(r.FsOt)+'</td><td>'+(isFinite(r.FsSl)?F(r.FsSl):"∞")+'</td><td>'+(r.outside?"—":F(r.qmax,1))+'</td></tr>';
+    h+='</tbody></table><p style="font-size:11px;color:var(--ink2);margin:6px 0 0;line-height:1.5">'+
+       '基準集 第1章第4節 １(2)：地震時荷重はA「地震時土圧」とB「擁壁自重の地震時慣性力＋常時土圧」のうち大きい方を採用します。本HTMLでは公式計算例の荷重集計に合わせてΣHを比較し、採用ケースの荷重一式で転倒・滑動・支持力を一貫計算します。'+
+       'ケースBの土圧側は常時扱い、縦壁部材にはBの縦壁自重慣性力を別途加算します。</p>';
+  }
+
+  h+='<table class="wt"><thead><tr><th>荷重</th><th>面積 m²</th><th>重量 kN/m</th><th>アーム m</th><th>モーメント</th></tr></thead><tbody>';
+  r.bodies.forEach(function(b){
+    h+='<tr><td>'+esc(b.n)+'</td><td>'+F(b.A,3)+'</td><td>'+F(b.W,2)+'</td><td>'+F(b.cx,3)+'</td><td>'+F(b.W*b.cx,2)+'</td></tr>';
+  });
+  h+='<tr><td>土圧の鉛直成分 Pv</td><td>—</td><td>'+F(r.Pv,2)+'</td><td>'+F(r.B,3)+'</td><td>'+F(r.Pv*r.B,2)+'</td></tr>';
+  h+='<tr style="font-weight:600"><td>合計</td><td>—</td><td>'+F(r.SV,2)+'</td><td>—</td><td>'+F(r.Mr,2)+'</td></tr>';
+  h+='</tbody></table>';
+
+  h+='<table class="kv"><tbody>';
+  [["主働土圧の合力 P",F(r.P)+" kN/m"],
+   ["壁面摩擦角 δ",F(r.delta,2)+" °"+(r.khEarth>0?"（表－７(a) 地震時）":"（表－７(a) 常時）")],
+   ["躯体の慣性力 kh·ΣW",F(r.Hin,2)+" kN/m（重心 "+F(r.Min/Math.max(r.Hin,1e-9),3)+" m）"],
+   ["フェンス荷重 Pf",V.fence?F(r.Pfen,2)+" kN/m（底版下面から "+F(r.yFen,3)+" m）":"見込まない"],
+   ["すべり面角度 ω（水平面から）",F(r.omega,1)+" °"],
+   ["すべり面が地表と交わる点",F(r.wx-r.B,2)+" m 背面側"],
+   ["くさびの面積 ／ 重量",F(r.wA,3)+" m² ／ "+F(r.wW,1)+" kN/m"],
+   ["換算勾配（仮想背面上端〜交点）",F(r.betaEq,1)+" °"],
+   ["水平成分 Ph ／ 鉛直成分 Pv",F(r.Ph)+" ／ "+F(r.Pv)+" kN/m"],
+   ["土圧の作用高さ（底版下面から）",F(r.hP,3)+" m"],
+   ["仮想背面の高さ",F(r.yS,3)+" m"],
+   ["水平力の合計 ΣH",F(r.SH)+" kN/m"],
+   ["転倒モーメント Mo",F(r.Mo,2)+" kN·m/m"],
+   ["合力の作用位置 d（つま先から）",F(r.d,3)+" m"]
+  ].forEach(function(x){h+="<tr><th>"+esc(x[0])+"</th><td>"+esc(x[1])+"</td></tr>";});
+  h+='</tbody></table>';
+
+  h+='<div class="bar"><button class="btn" id="cp">計算結果をコピー</button>'+
+     '<button class="btn gh" id="pr">印刷</button><span class="msg" id="msg"></span></div>';
+
+  h+='<table class="kv" style="margin-top:20px"><thead><tr><th>計算項目</th><td style="text-align:left">根拠</td></tr></thead><tbody>'+
+    [["擁壁の高さ・勾配","令第1条第4項：擁壁の下端は前面が地盤面と接する部分。上端との垂直距離が高さ（地上高）"],
+     ["主働土圧","盛土等防災マニュアル：試行くさび法。地震時は土くさびに水平方向の慣性力を作用させる"],
+     ["折れ線地表面の扱い","すべり面と地表面の交点を区間ごとに解いてくさび重量を求める。換算勾配には置き換えない"],
+     ["土圧の作用面","基準集 第1章第4節 ２(2)・図－11(a)：安定性の照査時は鉛直仮想背面"],
+     ["壁面摩擦角 δ","基準集 表－７(a)。常時はδ=β（β>φならφ）、地震時土圧は tanδ=sinφ·sin(θ+Δ−β)/(1−sinφ·cos(θ+Δ−β))"],
+     ["土圧の作用位置","背面土による PA＝H/3、背面積載荷重による ΔPA＝H/2（8市公開版固定仕様）"],
+     ["土質定数 φ・γ","基準集 表－２（礫35°／砂30°／粘25°）・表－３（18／17／16 kN/m³）"],
+     ["底面摩擦係数 μ","基準集 表－１（0.5／0.4／0.3）。底面の付着力 c=0"],
+     ["転倒","基準集 表－８：安定モーメント／転倒モーメント ≧ 1.5／1.2／1.0（令第9条第2項第2号）"],
+     ["滑動","基準集 表－８：滑動抵抗力／滑動外力 ≧ 1.5／1.2／1.0（令第9条第2項第3号）"],
+     ["支持力","県基準Ⅲ-29 表Ⅲ.２－２：常時＝長期許容／中地震＝短期許容（長期の2倍）／大地震＝極限支持力（長期の3倍）。許容応力度は建基法施行令第93条・平13国交告1113号"],
+     ["合力の作用位置","基準集 第1章第4節 (1)カ 常時 B/6、(3)カ 大地震時 B/2。いずれも「望ましい」のため参考扱い"],
+     ["地震時荷重の組合せ","基準集 第1章第4節 １(2)：地震時土圧による荷重と、慣性力＋常時土圧のうち大きい方"],
+     ["設計水平震度 kh","基準集 第1章第4節 (2)(3)：中地震0.20／大地震0.25。高さ2m超で地震時の検討が必要"],
+     ["フェンス荷重",V.fence?("基準集 第1章第4節 １(3)：天端から "+F(V.hf,1)+" m の位置に Pf="+F(V.Pf,1)+" kN/m"):"基準集 第1章第4節 １(3)。本計算では見込んでいない"],
+     ["受働土圧","基準集 第1章第4節 ３（県基準Ⅲ-61、県QA-30）：考慮しない"],
+     ["水圧",V.noWater?"基準集 第1章第4節 (4) 但書：水抜穴等の排水処理を規定どおり行い、地下水位の上昇を想定しないため考慮しない":"※前提が外れています。静水圧の検討が別途必要です"],
+     ["載荷重 q","基準集 第1章第4節 １(1)：q="+F(V.q,1)+" kN/m²"+(V.qMode!=="all"?"。本検討の載荷範囲は"+(V.qMode==="crest"?"縦壁背面天端からのり面上端まで":"縦壁背面天端から "+F(V.qStart,2)+"～"+F(V.qEnd,2)+" m")+"に限定":"")]
+    ].map(function(x){return "<tr><th>"+esc(x[0])+"</th><td style=\"text-align:left;font-family:var(--jp);font-size:11.5px\">"+esc(x[1])+"</td></tr>";}).join("")+
+    '</tbody></table>';
+
+  h+='<div class="note"><b>適用範囲</b><br>'+
+    '安定計算（転倒・滑動・支持力）に加え、入力した断面・材料・配筋条件に基づく部材照査を含みます。対象は縦壁（固定部・中央部等）、かかと版（固定部・中央部等）、つま先版です。曲げ・せん断・コンクリート圧縮・鉄筋引張・必要鉄筋量・付着を照査し、地震時はA/B両ケースを各照査位置で独立計算します。<br>'+
+    '主筋の定着長・カットオフ・継手・施工用配筋詳細、斜面全体の安定、圧密沈下・地盤改良等は別途確認してください。ハンチ筋は独立引張耐力と両端40d直線定着長を照査しますが、設計引張力は別途算定して入力が必要です。<br>'+
+    '水位・地下水圧・背面土の粘着力は本計算では考慮していません。背面に水が溜まる条件では別の検討が要ります。<br>'+
+    '既存擁壁の照査に用いる場合、断面寸法は図面または試掘で確認した値を入れてください。地耐力は地盤調査の値によります。<br>'+
+    '<b>本ツールは設計検討の支援用です。未照査項目・現地条件・施工詳細を確認したうえで、設計者が最終判断してください。</b></div>';
+  out.innerHTML=h;
+
+  document.getElementById("pr").onclick=function(){window.print();};
+  document.getElementById("cp").onclick=function(){
+    var t=summary(),m=document.getElementById("msg");
+    var done=function(ok){m.textContent=ok?"計算結果をコピーしました":"コピーできませんでした";
+      setTimeout(function(){m.textContent="";},2400);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(t).then(function(){done(true);},function(){fb(t,done);});
+    else fb(t,done);
+  };
+}
+function fb(t,done){
+  var ta=document.createElement("textarea");
+  ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);done(ok);
+}
+
+/* ============================================================
+   入力条件の保存・読込（JSON）
+   ・V の全入力値、選択状態、チェック状態、計算書設定を保存する。
+   ・読み込み時は既知のキーと型を検証し、不正なファイルは反映しない。
+   ============================================================ */
+var INPUT_DATA_FORMAT="retaining-wall-inputs";
+var INPUT_DATA_VERSION=1;
+function inputDataStatus(message,isError){
+  var el=document.getElementById("inputDataStatus");
+  if(!el) return;
+  el.textContent=message||"";
+  el.style.color=isError?"var(--ng)":"var(--ok)";
+}
+function saveInputData(){
+  if(V.qMode==="custom" && !(V.qEnd>V.qStart)){
+    inputDataStatus("保存できません：背面載荷の終点距離は始点距離より大きくしてください。",true);
+    return;
+  }
+  if(!(V.qStart>=0) || !(V.qEnd>=0)){
+    inputDataStatus("保存できません：背面載荷の始点・終点距離は0m以上で入力してください。",true);
+    return;
+  }
+  var now=new Date();
+  var stamp=now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+
+    String(now.getDate()).padStart(2,"0")+"_"+String(now.getHours()).padStart(2,"0")+
+    String(now.getMinutes()).padStart(2,"0")+String(now.getSeconds()).padStart(2,"0");
+  var payload={format:INPUT_DATA_FORMAT,version:INPUT_DATA_VERSION,
+    savedAt:now.toISOString(),inputs:V};
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="擁壁入力条件_"+stamp+".json";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},1500);
+  inputDataStatus("入力条件をJSONファイルに保存しました。",false);
+}
+function validateInputData(payload){
+  if(!payload||payload.format!==INPUT_DATA_FORMAT||payload.version!==INPUT_DATA_VERSION||
+     !payload.inputs||typeof payload.inputs!=="object"||Array.isArray(payload.inputs))
+    throw new Error("このHTMLの保存データではないか、未対応のバージョンです。");
+  var next={},keys=Object.keys(V),src=payload.inputs;
+  keys.forEach(function(k){
+    if(!Object.prototype.hasOwnProperty.call(src,k)) return; // 新しいHTMLで追加された項目は初期値を維持
+    var v=src[k],base=V[k];
+    if(typeof base==="number"){
+      if(typeof v!=="number"||!isFinite(v)) throw new Error("数値項目「"+k+"」が不正です。");
+    }else if(typeof base==="boolean"){
+      if(typeof v!=="boolean") throw new Error("チェック項目「"+k+"」が不正です。");
+    }else if(typeof base==="string"){
+      if(typeof v!=="string") throw new Error("文字項目「"+k+"」が不正です。");
+    }else{
+      throw new Error("未対応の入力項目「"+k+"」があります。");
+    }
+    next[k]=v;
+  });
+  var enums={
+    type:["L","gyakuL"],backMode:["flat","slope","broken"],
+    drain:["mat","crush"],muMode:["tanphi","notest","table"],
+    fenceCase:["static","all"],
+    qMode:["all","crest","custom"],
+    memberCaseMode:["traditional","hachishi"]
+  };
+  Object.keys(enums).forEach(function(k){
+    if(next[k]!==undefined&&enums[k].indexOf(next[k])<0)
+      throw new Error("選択項目「"+k+"」の値が不正です。");
+  });
+  ["soil","baseSoil"].forEach(function(k){
+    if(next[k]!==undefined&&[1,2,3].indexOf(next[k])<0)
+      throw new Error("土質区分「"+k+"」の値が不正です。");
+  });
+  ["barW","barW2","barF","barHeel","barToe","barD","barH",
+   "barStemFront","barStemBack","barStemFrontFixed","barStemBackFixed","barStemFrontExtra","barStemBackExtra",
+   "barHeelTop","barHeelTopExtra","barHeelBottom","barToeTop","barToeBottom",
+   "barHeelDistTop","barHeelDistBottom","barToeDistTop","barToeDistBottom"].forEach(function(k){
+    if(next[k]!==undefined&&!BARS[next[k]]) throw new Error("鉄筋径「"+k+"」の値が不正です。");
+  });
+  function has(k){return Object.prototype.hasOwnProperty.call(src,k);}
+  /* 旧版は qLen のみで「壁背面から終点まで」を指定していた。
+     新版では始点0m・終点qLenとして読み替える。 */
+  if(!has("qStart")) next.qStart=0;
+  if(!has("qEnd")) next.qEnd=has("qLen")?src.qLen:V.qEnd;
+  /* 旧版の入力JSONは analysisMode に八市/従来の選択を保存していた。
+     新版の memberCaseMode がない場合だけ旧キーを引き継ぐ。 */
+  if(!has("memberCaseMode")&&has("analysisMode")){
+    if(src.analysisMode==="hachishi") next.memberCaseMode="hachishi";
+    else if(src.analysisMode==="traditional"||src.analysisMode==="conventional") next.memberCaseMode="traditional";
+    else throw new Error("旧解析方式 analysisMode の値が不正です。");
+  }
+  if(!has("barStemFront")&&has("barW")) next.barStemFront=src.barW;
+  if(!has("pitStemFront")&&has("pitW")) next.pitStemFront=src.pitW;
+  if(!has("barStemBack")&&has("barW")) next.barStemBack=src.barW;
+  if(!has("pitStemBack")&&has("pitW")) next.pitStemBack=src.pitW;
+  /* 旧JSONには固定部第1層がないため、既存の中央部主筋設定を固定部第1層へ継承。
+     旧「下部追加筋」のON/OFF・径・ピッチは固定部第2層としてそのまま保持する。 */
+  if(!has("barStemFrontFixed")) next.barStemFrontFixed=next.barStemFront||V.barStemFront;
+  if(!has("pitStemFrontFixed")) next.pitStemFrontFixed=next.pitStemFront||V.pitStemFront;
+  if(!has("barStemBackFixed")) next.barStemBackFixed=next.barStemBack||V.barStemBack;
+  if(!has("pitStemBackFixed")) next.pitStemBackFixed=next.pitStemBack||V.pitStemBack;
+  if(!has("barHeelTop")) next.barHeelTop=src.barHeel||src.barF||V.barHeelTop;
+  if(!has("pitHeelTop")) next.pitHeelTop=src.pitHeel||src.pitF||V.pitHeelTop;
+  if(!has("barHeelBottom")) next.barHeelBottom=src.barHeel||src.barF||V.barHeelBottom;
+  if(!has("pitHeelBottom")) next.pitHeelBottom=src.pitHeel||src.pitF||V.pitHeelBottom;
+  if(!has("barToeTop")) next.barToeTop=src.barToe||src.barF||V.barToeTop;
+  if(!has("pitToeTop")) next.pitToeTop=src.pitToe||src.pitF||V.pitToeTop;
+  if(!has("barToeBottom")) next.barToeBottom=src.barToe||src.barF||V.barToeBottom;
+  if(!has("pitToeBottom")) next.pitToeBottom=src.pitToe||src.pitF||V.pitToeBottom;
+  if(!has("barHeelDistTop")) next.barHeelDistTop=src.barD||V.barHeelDistTop;
+  if(!has("pitHeelDistTop")) next.pitHeelDistTop=src.pitD||V.pitHeelDistTop;
+  /* 2026-12-04に共有された旧JSONは、上面追加主筋の入力欄がまだ無かったため、
+     barHeelDistTop=D22@250 に第2層筋が仮置きされていた。
+     ユーザー指定の実配筋（第1層D22＋第2層D22＋配力筋D16）に沿って、新項目へ移し替える。 */
+  if(!has("heelTopExtraOn")&&!has("barHeelTopExtra")&&
+     src.barHeelTop==="D22"&&src.pitHeelTop===250&&
+     src.barHeelDistTop==="D22"&&src.pitHeelDistTop===250){
+    next.heelTopExtraOn=true;
+    next.barHeelTopExtra="D22";
+    next.pitHeelTopExtra=250;
+    next.heelTopExtraOffset=50;
+    next.barHeelDistTop="D16";
+    next.pitHeelDistTop=250;
+  }
+  /* 新しい範囲入力がない旧JSONは、旧仕様どおりかかと版全域に追加筋を配置したものとして互換移行する。 */
+  if(!has("heelTopExtraStart")) next.heelTopExtraStart=0;
+  if(!has("heelTopExtraEnd")) next.heelTopExtraEnd=next.heelTopExtraOn?
+    (next.t2+next.b3):V.heelTopExtraEnd;
+  if(!has("barHeelDistBottom")) next.barHeelDistBottom=src.barD||V.barHeelDistBottom;
+  if(!has("pitHeelDistBottom")) next.pitHeelDistBottom=src.pitD||V.pitHeelDistBottom;
+  if(!has("barToeDistTop")) next.barToeDistTop=src.barD||V.barToeDistTop;
+  if(!has("pitToeDistTop")) next.pitToeDistTop=src.pitD||V.pitToeDistTop;
+  if(!has("barToeDistBottom")) next.barToeDistBottom=src.barD||V.barToeDistBottom;
+  if(!has("pitToeDistBottom")) next.pitToeDistBottom=src.pitD||V.pitToeDistBottom;
+  ["hanchDemandLong","hanchDemandShort","hanchAnchorStem","hanchAnchorSlab","heelTopExtraOffset","heelTopExtraStart","heelTopExtraEnd"].forEach(function(k){
+    if(next[k]!==undefined&&next[k]<0) throw new Error("長さ・設計引張力「"+k+"」は0以上にしてください。");
+  });
+  if(next.heelTopExtraOn && !(next.pitHeelTopExtra>0))
+    throw new Error("かかと版上面追加筋を使用する場合、追加筋のピッチを0より大きくしてください。");
+  if(next.heelTopExtraOn && !(next.heelTopExtraEnd>next.heelTopExtraStart))
+    throw new Error("かかと版上面追加筋の終端位置は開始位置より大きくしてください。");
+  if(next.heelTopExtraOn && next.heelTopExtraEnd>next.t2+next.b3+1e-8)
+    throw new Error("かかと版上面追加筋の終端位置は、縦壁前面からかかと端までの長さを超えています。");
+  if(!(next.qStart>=0) || !(next.qEnd>=0))
+    throw new Error("背面載荷の始点・終点距離は0m以上で入力してください。");
+  if(next.qMode==="custom" && !(next.qEnd>next.qStart))
+    throw new Error("背面載荷の終点距離は始点距離より大きくしてください。");
+  return next;
+}
+function loadInputDataFile(file){
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onerror=function(){inputDataStatus("ファイルを読み込めませんでした。",true);};
+  reader.onload=function(){
+    try{
+      var payload=JSON.parse(String(reader.result||""));
+      var next=validateInputData(payload);
+      Object.keys(next).forEach(function(k){V[k]=next[k];});
+      render(true);
+      inputDataStatus("保存データを読み込みました（"+
+        (payload.savedAt?new Date(payload.savedAt).toLocaleString("ja-JP"):"保存日時不明")+
+        "）。",false);
+    }catch(err){
+      inputDataStatus("読み込み失敗："+(err&&err.message?err.message:"JSONデータを確認してください。"),true);
+    }
+  };
+  reader.readAsText(file,"utf-8");
+}
+
+/* イベント */
+document.getElementById("left").addEventListener("input",function(ev){
+  var el=ev.target,k=el.getAttribute("data-k");
+  if(!k) return;
+  if(el.type==="checkbox"){V[k]=el.checked;render(true);return;}
+  var n=parseFloat(el.value);V[k]=isFinite(n)?n:0;
+  render(false);
+});
+document.getElementById("left").addEventListener("change",function(ev){
+  var el=ev.target;
+  if(el.id==="loadInputFile"){
+    var file=(el.files&&el.files[0])?el.files[0]:null;
+    loadInputDataFile(file);
+    el.value="";
+    return;
+  }
+  if(el.tagName!=="SELECT") return;
+  if(el.getAttribute("data-soil")){
+    V.soil=parseInt(el.value,10);V.phi=SOILS[V.soil].phi;V.gammaS=SOILS[V.soil].g;render(true);return;
+  }
+  if(el.getAttribute("data-bsoil")){
+    V.baseSoil=parseInt(el.value,10);V.mu=SOILS[V.baseSoil].mu;render(true);return;
+  }
+  if(el.getAttribute("data-member-mode")){
+    V.memberCaseMode=el.value;render(true);return;
+  }
+  var sk=el.getAttribute("data-s");
+  if(sk){V[sk]=el.value;render(true);return;}
+});
+document.getElementById("left").addEventListener("click",function(ev){
+  var target=ev.target;
+  var preset=target&&target.getAttribute&&target.getAttribute("data-preset");
+  if(preset==="hachishi-p21"){applyHachishiP21Preset();return;}
+  if(target&&target.id==="saveInputs"){saveInputData();return;}
+  if(target&&target.id==="loadInputs"){
+    var picker=document.getElementById("loadInputFile");if(picker) picker.click();
+    return;
+  }
+  var t=target.getAttribute&&target.getAttribute("data-t");
+  if(t){V.type=t;render(true);return;}
+  var b=target.getAttribute&&target.getAttribute("data-b");
+  if(b){V.backMode=b;render(true);return;}
+  var mm=target.getAttribute&&target.getAttribute("data-mm");
+  if(mm){V.muMode=mm;render(true);return;}
+  var dr=target.getAttribute&&target.getAttribute("data-dr");
+  if(dr){V.drain=dr;render(true);return;}
+  var qm=target.getAttribute&&target.getAttribute("data-qm");
+  if(qm){V.qMode=qm;render(true);}
+});
+[0,1,2,3,4].forEach(function(i){
+  document.getElementById("c"+i).onclick=function(){
+    cs=i;[0,1,2,3,4].forEach(function(j){document.getElementById("c"+j).setAttribute("aria-pressed",j===i);});
+    render(false);
+  };
+});
+/* 計算書の見出し欄（テキスト入力）は out 側にあるので別に拾う */
+document.getElementById("out").addEventListener("input",function(ev){
+  var k=ev.target.getAttribute&&ev.target.getAttribute("data-rt");
+  if(!k) return;
+  V[k]=ev.target.value;
+  var box=document.querySelector("#out .rp");
+  if(box) box.outerHTML=report();
+});
+document.getElementById("out").addEventListener("change",function(ev){
+  var k=ev.target.getAttribute&&ev.target.getAttribute("data-k");
+  if(!k||ev.target.type!=="checkbox") return;
+  V[k]=ev.target.checked;
+  var box=document.querySelector("#out .rp");
+  if(box) box.outerHTML=report();
+});
+
+applyHachishiP21Preset();
+</script>
+</body>
+</html>
